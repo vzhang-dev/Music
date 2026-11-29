@@ -2701,8 +2701,13 @@
           <span class="track-status">${isCurrentPlayingTrack && !audio.paused ? '播放中' : '播放'}</span>
         `;
         item.addEventListener('click', () => {
+          const isSameTrack = (viewingAlbumKey === currentAlbumKey && idx === currentTrackIndex);
           currentAlbumKey = viewingAlbumKey;
-          selectTrack(idx, true);
+          if (!isSameTrack || !audio.getAttribute('src')) {
+            selectTrack(idx, true);
+          } else if (audio.paused) {
+            playCurrentAudio();
+          }
           // 手机视图下点击曲目自动切换到歌词舞台
           if (document.body.getAttribute('data-layout') !== 'wide') {
             setMobileView('lyrics');
@@ -2881,7 +2886,20 @@
     const closeTracklistBtn = document.getElementById('close-tracklist-btn');
     const openTracklistBtn = document.getElementById('open-tracklist-btn');
     if (closeTracklistBtn) {
-      closeTracklistBtn.addEventListener('click', () => setMobileView('lyrics'));
+      closeTracklistBtn.addEventListener('click', () => {
+        viewingAlbumKey = currentAlbumKey;
+        allAlbumButtons.forEach((b) => {
+          b.classList.toggle('active', b.dataset.album === currentAlbumKey);
+        });
+        const selected = albumsData[currentAlbumKey];
+        if (selected) {
+          albumBadge.textContent = selected.badge;
+          albumTitle.textContent = selected.title;
+          albumSubtitle.textContent = selected.subtitle;
+          renderTracklist();
+        }
+        setMobileView('lyrics');
+      });
     }
     if (openTracklistBtn) {
       openTracklistBtn.addEventListener('click', () => setMobileView('tracks'));
@@ -2931,8 +2949,17 @@
     }
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       });
     }
 
