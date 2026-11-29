@@ -1,10 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
+    <!-- Soft Apple Pearl/Obsidian Gradient Background -->
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fa2d48"/>
-      <stop offset="100%" stop-color="#ff5e3a"/>
+      <stop offset="0%" stop-color="#1c1d24"/>
+      <stop offset="55%" stop-color="#12131a"/>
+      <stop offset="100%" stop-color="#0a0b10"/>
+    </linearGradient>
+    <!-- Subtle Inner Rim Glow -->
+    <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.22)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.04)"/>
+    </linearGradient>
+    <!-- Vinyl Disc Metallic Sheen -->
+    <linearGradient id="disc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2c2e3b"/>
+      <stop offset="50%" stop-color="#181922"/>
+      <stop offset="100%" stop-color="#262834"/>
+    </linearGradient>
+    <!-- Apple Music Coral-Rose to Warm Gold Note Gradient -->
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff375f"/>
+      <stop offset="55%" stop-color="#fa2d48"/>
+      <stop offset="100%" stop-color="#ff7a59"/>
+    </linearGradient>
+    <!-- Soft Wave Ribbon Gradient -->
+    <linearGradient id="wave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff375f" stop-opacity="0.0"/>
+      <stop offset="50%" stop-color="#ff375f" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#8e8e93" stop-opacity="0.0"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="115" fill="url(#bg)"/>
-  <path d="M348 128v186a56 56 0 1 1-32-50.6V184l-112 28v134a56 56 0 1 1-32-50.6V164l176-36z" fill="#ffffff"/>
+
+  <!-- Squircle Base -->
+  <rect width="512" height="512" rx="114" fill="url(#bg)"/>
+  <rect x="3" y="3" width="506" height="506" rx="111" fill="none" stroke="url(#rim)" stroke-width="4"/>
+
+  <!-- Subtle Background Acoustic Waves -->
+  <path d="M 0 330 Q 128 280, 256 330 T 512 330" fill="none" stroke="url(#wave)" stroke-width="5"/>
+  <path d="M 0 365 Q 128 415, 256 365 T 512 365" fill="none" stroke="url(#wave)" stroke-width="3.5"/>
+
+  <!-- Outer Vinyl / Acoustic Halo Rings -->
+  <circle cx="256" cy="256" r="176" fill="url(#disc)" stroke="rgba(255,255,255,0.10)" stroke-width="2"/>
+  <circle cx="256" cy="256" r="148" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.5"/>
+  <circle cx="256" cy="256" r="122" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.5"/>
+  <circle cx="256" cy="256" r="96" fill="none" stroke="rgba(250,45,72,0.18)" stroke-width="1.5"/>
+
+  <!-- CenterGlowing Medallion -->
+  <circle cx="256" cy="256" r="76" fill="url(#accent)"/>
+
+  <!-- Crisp White Musical Note Emblem in Center -->
+  <path d="M286 198v78.5a23 23 0 1 1-14-21.2V223l-44 11v54.5a23 23 0 1 1-14-21.2V213l72-15z" fill="#ffffff"/>
 </svg>

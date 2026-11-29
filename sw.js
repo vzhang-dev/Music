@@ -1,9 +1,11 @@
-const CACHE_NAME = 'jml-music-app-v1';
+const CACHE_NAME = 'jml-music-app-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-512.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
