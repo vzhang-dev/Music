@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jml-music-app-v5';
+const CACHE_NAME = 'jml-music-app-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -33,7 +33,17 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  // Never intercept audio files or HTTP Range requests — iOS/Safari requires native 206 Partial Content streaming for accurate duration & 'ended' events
   const url = new URL(event.request.url);
+  if (
+    event.request.headers.has('range') ||
+    event.request.destination === 'audio' ||
+    /\.(mp3|m4a|wav|aac|ogg)$/i.test(url.pathname)
+  ) {
+    return;
+  }
+
   const isHTML =
     event.request.mode === 'navigate' ||
     url.pathname.endsWith('/') ||

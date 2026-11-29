@@ -2801,16 +2801,35 @@
       }
     }
 
+    let isAdvancingTrack = false;
+    function playNextTrackAuto() {
+      if (isAdvancingTrack) return;
+      isAdvancingTrack = true;
+      selectTrack(currentTrackIndex + 1, true);
+      setTimeout(() => {
+        isAdvancingTrack = false;
+      }, 800);
+    }
+
     // 音频事件绑定
     audio.addEventListener('loadedmetadata', () => {
       totalTimeEl.textContent = formatTime(audio.duration);
     });
 
+    audio.addEventListener('durationchange', () => {
+      if (audio.duration && isFinite(audio.duration)) {
+        totalTimeEl.textContent = formatTime(audio.duration);
+      }
+    });
+
     audio.addEventListener('timeupdate', () => {
-      if (!audio.duration) return;
-      const ratio = audio.currentTime / audio.duration;
+      if (!audio.duration || !isFinite(audio.duration)) return;
+      const ratio = Math.min(1, audio.currentTime / audio.duration);
       progressFill.style.width = `${(ratio * 100).toFixed(2)}%`;
       currentTimeEl.textContent = formatTime(audio.currentTime);
+      if (audio.duration > 1 && audio.currentTime >= audio.duration - 0.15 && !audio.paused) {
+        playNextTrackAuto();
+      }
     });
 
     audio.addEventListener('play', () => {
@@ -2824,7 +2843,7 @@
     });
 
     audio.addEventListener('ended', () => {
-      selectTrack(currentTrackIndex + 1, true);
+      playNextTrackAuto();
     });
 
     playBtn.addEventListener('click', () => {
