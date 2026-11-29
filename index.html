@@ -475,10 +475,15 @@
     }
 
     .song-stage-title {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
       color: var(--text-primary);
+    }
+
+    body[data-layout="wide"] .song-stage-title {
+      font-size: 30px;
     }
 
     .lyrics-viewport {
@@ -487,22 +492,22 @@
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding: 12px 6px 24px;
+      gap: 12px;
+      padding: 14px 6px 28px;
       position: relative;
       z-index: 2;
     }
 
     .lyric-line {
-      font-size: 15px;
+      font-size: 18px;
       font-weight: 500;
-      line-height: 1.55;
+      line-height: 1.6;
       letter-spacing: 0.01em;
       color: var(--lyric-color);
     }
 
     body[data-layout="wide"] .lyric-line {
-      font-size: 16px;
+      font-size: 20px;
     }
 
     .wave-caption {
@@ -2642,6 +2647,7 @@
     };
 
     let currentAlbumKey = 'original';
+    let viewingAlbumKey = 'original';
     let currentTrackIndex = 0;
     let activeLyricIndex = 0;
 
@@ -2671,7 +2677,7 @@
     }
 
     function renderTracklist() {
-      const album = albumsData[currentAlbumKey];
+      const album = albumsData[viewingAlbumKey];
       tracklistEl.innerHTML = '';
 
       if (!album.tracks.length) {
@@ -2686,14 +2692,16 @@
       }
 
       album.tracks.forEach((track, idx) => {
+        const isCurrentPlayingTrack = (viewingAlbumKey === currentAlbumKey && idx === currentTrackIndex);
         const item = document.createElement('div');
-        item.className = `track-item${idx === currentTrackIndex ? ' active' : ''}`;
+        item.className = `track-item${isCurrentPlayingTrack ? ' active' : ''}`;
         item.innerHTML = `
           <span class="track-number">${track.num}</span>
           <span class="track-name">${track.title}</span>
-          <span class="track-status">${idx === currentTrackIndex && !audio.paused ? '播放中' : '播放'}</span>
+          <span class="track-status">${isCurrentPlayingTrack && !audio.paused ? '播放中' : '播放'}</span>
         `;
         item.addEventListener('click', () => {
+          currentAlbumKey = viewingAlbumKey;
           selectTrack(idx, true);
           // 手机视图下点击曲目自动切换到歌词舞台
           if (document.body.getAttribute('data-layout') !== 'wide') {
@@ -2888,8 +2896,7 @@
     allAlbumButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.album;
-        const isAlbumChanged = currentAlbumKey !== key;
-        currentAlbumKey = key;
+        viewingAlbumKey = key;
 
         allAlbumButtons.forEach((b) => {
           b.classList.toggle('active', b.dataset.album === key);
@@ -2901,18 +2908,9 @@
           albumTitle.textContent = selected.title;
           albumSubtitle.textContent = selected.subtitle;
           renderTracklist();
-          if (isAlbumChanged) {
-            currentTrackIndex = 0;
-            if (selected.tracks.length) {
-              selectTrack(0, false);
-            } else {
-              songStageTitle.textContent = '演绎作品';
-              renderLyrics(null);
-            }
-          }
         }
 
-        // 点击顶部专辑按钮时展开曲目列表供选歌
+        // 点击顶部专辑按钮仅展开对应曲目列表供选歌，不打断当前播放的音乐与歌词
         setMobileView('tracks');
       });
     });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jml-music-app-v2';
+const CACHE_NAME = 'jml-music-app-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
