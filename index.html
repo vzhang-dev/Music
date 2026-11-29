@@ -790,7 +790,7 @@
   </div>
 
   <!-- 隐藏的音频播放器 -->
-  <audio id="audio-player" preload="metadata"></audio>
+  <audio id="audio-player" preload="auto" playsinline></audio>
 
   <script>
     // 1. 专辑与第 1 批歌曲数据（1–7 首）
@@ -2764,8 +2764,12 @@
           }
         }).catch((err) => {
           console.error('Playback error:', err);
-          if (stageAlbumIndicator) {
-            stageAlbumIndicator.textContent = `播放提示：请刷新页面后再试 (${err.name || 'Error'})`;
+          if (err && err.name !== 'NotAllowedError') {
+            audio.addEventListener('canplay', () => {
+              audio.play().catch(() => {});
+            }, { once: true });
+          } else if (stageAlbumIndicator) {
+            stageAlbumIndicator.textContent = `播放提示：请点击播放按钮开始 (${err.name || 'Error'})`;
           }
         });
       }
@@ -2777,8 +2781,8 @@
       currentTrackIndex = (index + album.tracks.length) % album.tracks.length;
       const track = album.tracks[currentTrackIndex];
 
+      audio.autoplay = Boolean(autoPlay);
       audio.src = track.file.split('/').map(encodeURIComponent).join('/');
-      audio.load();
       songStageTitle.textContent = `${track.num}. ${track.title}`;
       nowPlayingTitle.textContent = track.title;
       nowPlayingArtist.textContent = `刘朝华 · ${album.title}`;
@@ -2792,6 +2796,8 @@
 
       if (autoPlay) {
         playCurrentAudio();
+      } else {
+        audio.load();
       }
     }
 
