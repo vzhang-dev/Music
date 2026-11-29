@@ -1,0 +1,3055 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="音乐作品集" />
+  <meta name="theme-color" content="#f5f5f7" id="meta-theme-color" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>刘朝华音乐作品集</title>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --outer-bg: #000000;
+      --bg-base: #090a10;
+      --glass-surface: rgba(20, 22, 32, 0.42);
+      --glass-dock: rgba(24, 26, 36, 0.78);
+      --glass-surface-hover: rgba(255, 255, 255, 0.09);
+      --glass-subtle: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --segment-bg: rgba(0, 0, 0, 0.36);
+      --segment-active: rgba(255, 255, 255, 0.18);
+      --text-primary: rgba(255, 255, 255, 0.98);
+      --lyric-color: rgba(210, 212, 222, 0.84);
+      --text-secondary: rgba(255, 255, 255, 0.66);
+      --text-muted: rgba(255, 255, 255, 0.36);
+      --lyric-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+      --track-bar-bg: rgba(255, 255, 255, 0.18);
+      --play-btn-bg: #ffffff;
+      --play-btn-fg: #090a10;
+      --accent: #fa2d48;
+      --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --phone-bezel: rgba(255, 255, 255, 0.16);
+    }
+
+    [data-theme="light"] {
+      --outer-bg: #e5e5ea;
+      --bg-base: #f7f8fc;
+      --glass-surface: rgba(255, 255, 255, 0.48);
+      --glass-dock: rgba(255, 255, 255, 0.82);
+      --glass-surface-hover: rgba(0, 0, 0, 0.05);
+      --glass-subtle: rgba(255, 255, 255, 0.62);
+      --glass-border: rgba(0, 0, 0, 0.08);
+      --segment-bg: rgba(0, 0, 0, 0.06);
+      --segment-active: #ffffff;
+      --text-primary: #141417;
+      --lyric-color: #4a4a52;
+      --text-secondary: rgba(45, 45, 52, 0.72);
+      --text-muted: rgba(60, 60, 70, 0.38);
+      --lyric-shadow: 0 2px 18px rgba(255, 255, 255, 0.95);
+      --track-bar-bg: rgba(0, 0, 0, 0.12);
+      --play-btn-bg: #141417;
+      --play-btn-fg: #ffffff;
+      --accent: #fa2d48;
+      --shadow-glass: 0 16px 40px rgba(0, 0, 0, 0.07);
+      --phone-bezel: rgba(0, 0, 0, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--outer-bg);
+      color: var(--text-primary);
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Phone App Frame */
+    .phone-app-container {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: min(860px, 95dvh);
+      background-color: var(--bg-base);
+      border-radius: 44px;
+      border: 6px solid var(--phone-bezel);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: max-width 0.35s ease, height 0.35s ease, border-radius 0.35s ease, background-color 0.35s ease;
+    }
+
+    body[data-layout="wide"] .phone-app-container {
+      max-width: 1280px;
+      height: 92dvh;
+      border-radius: 28px;
+      border-width: 1px;
+    }
+
+    @media (max-width: 520px) {
+      .phone-app-container {
+        max-width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+    .phone-notch {
+      width: 110px;
+      height: 26px;
+      background: #000;
+      border-radius: 999px;
+      margin: 10px auto 2px;
+      position: relative;
+      z-index: 5;
+      flex-shrink: 0;
+    }
+
+    body[data-layout="wide"] .phone-notch {
+      display: none;
+    }
+
+    @media (max-width: 520px) {
+      .phone-notch,
+      #layout-toggle {
+        display: none;
+      }
+    }
+
+    /* Live Wave Canvas Stage */
+    .bg-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #wave-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Top App Header Bar */
+    .app-topbar {
+      position: relative;
+      z-index: 3;
+      padding: 10px 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .view-switcher {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+
+
+    .view-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .view-btn.active {
+      background: var(--segment-active);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--glass-surface-hover);
+      transform: scale(1.02);
+    }
+
+    .pill-btn svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    /* Main Content Area */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 16px 10px;
+      min-height: 0;
+      gap: 16px;
+    }
+
+    body[data-layout="wide"] .app-shell {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      padding: 12px 24px 16px;
+    }
+
+    /* Panel 1: Album Switcher & Tracklist */
+    .sidebar-panel {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    body:not([data-layout="wide"])[data-mobile-view="lyrics"] .sidebar-panel {
+      display: none;
+    }
+
+    body:not([data-layout="wide"])[data-mobile-view="tracks"] .lyrics-stage {
+      display: none;
+    }
+
+    .album-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--segment-bg);
+      border: 1px solid var(--glass-border);
+      gap: 4px;
+    }
+
+    .album-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .album-tab.active {
+      background: var(--segment-active);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .album-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .album-cover-placeholder {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(250, 45, 72, 0.18), rgba(120, 120, 136, 0.16));
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .album-cover-placeholder svg {
+      width: 28px;
+      height: 28px;
+      fill: var(--accent);
+    }
+
+    .album-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .album-badge {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .album-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .album-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .tracklist-container {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--glass-subtle);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .track-item:hover {
+      background: var(--glass-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .track-item.active {
+      background: rgba(250, 45, 72, 0.11);
+      border-color: rgba(250, 45, 72, 0.35);
+      color: var(--text-primary);
+    }
+
+    .track-number {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      width: 28px;
+      font-weight: 600;
+    }
+
+    .track-item.active .track-number {
+      color: var(--accent);
+    }
+
+    .track-name {
+      flex: 1;
+      font-weight: 600;
+    }
+
+    .track-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track-item.active .track-status {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Panel 2: Lyrics Stage */
+    .lyrics-stage {
+      flex: 1;
+      border-radius: 24px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.14);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    [data-theme="dark"] .lyrics-stage {
+      background: rgba(10, 12, 20, 0.18);
+    }
+
+    .lyrics-album-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 2;
+      flex-shrink: 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .mini-album-pills {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    body[data-layout="wide"] .mini-album-pills {
+      display: none;
+    }
+
+    .mini-album-pill {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+    }
+
+    .mini-album-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .song-stage-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .lyrics-viewport {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 6px 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .lyric-line {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.55;
+      letter-spacing: 0.01em;
+      color: var(--lyric-color);
+    }
+
+    body[data-layout="wide"] .lyric-line {
+      font-size: 16px;
+    }
+
+    .wave-caption {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2;
+      flex-shrink: 0;
+      padding-top: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.35); opacity: 0.4; }
+    }
+
+    /* Bottom Player Dock */
+    .player-dock-wrapper {
+      position: relative;
+      z-index: 3;
+      padding: 0 16px 16px;
+    }
+
+    body[data-layout="wide"] .player-dock-wrapper {
+      padding: 0 24px 20px;
+    }
+
+    .player-dock {
+      background: var(--glass-dock);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dock-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .now-playing {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mini-art {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(250, 45, 72, 0.18), rgba(120, 120, 136, 0.16));
+      border: 1px solid var(--glass-border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-art svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--accent);
+    }
+
+    .now-playing-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .now-playing-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .now-playing-artist {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .control-buttons {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      opacity: 0.88;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      opacity: 1;
+      transform: scale(1.07);
+    }
+
+    .icon-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .play-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--play-btn-bg);
+      color: var(--play-btn-fg);
+    }
+
+    .play-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .progress-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--track-bar-bg);
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+  </style>
+</head>
+<body data-mobile-view="lyrics" data-layout="phone">
+  <div class="phone-app-container">
+    <div class="phone-notch" aria-hidden="true"></div>
+
+    <!-- 轻柔流光声浪画布 -->
+    <div class="bg-stage" id="bg-stage">
+      <canvas id="wave-canvas"></canvas>
+    </div>
+
+    <!-- 顶部控制栏 -->
+    <header class="app-topbar">
+      <div class="view-switcher" role="tablist" aria-label="选择专辑">
+        <button class="view-btn active" type="button" data-album="original">原创作品</button>
+        <button class="view-btn" type="button" data-album="performance">演绎作品</button>
+      </div>
+
+      <div class="top-actions">
+        <button class="pill-btn" id="layout-toggle" type="button" aria-label="切换手机或宽屏尺寸">
+          <span id="layout-label">宽屏视图</span>
+        </button>
+        <button class="pill-btn" id="theme-toggle" type="button" aria-label="切换黑白背景">
+          <svg id="theme-icon" viewBox="0 0 24 24">
+            <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+          </svg>
+          <span id="theme-label">黑色背景</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="app-shell">
+      <!-- 曲目列表面板 -->
+      <aside class="sidebar-panel">
+        <div class="album-header">
+          <div class="album-cover-placeholder" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+            </svg>
+          </div>
+          <div class="album-meta" style="flex: 1;">
+            <span class="album-badge" id="album-badge">原创专辑 · 刘朝华</span>
+            <h1 class="album-title" id="album-title">原创作品</h1>
+            <p class="album-subtitle" id="album-subtitle">共 28 首原创歌曲（点击即播）</p>
+          </div>
+          <button class="pill-btn" id="close-tracklist-btn" type="button">返回歌词</button>
+        </div>
+
+        <div class="tracklist-container" id="tracklist"></div>
+      </aside>
+
+      <!-- 歌词与动态声浪舞台 -->
+      <section class="lyrics-stage" aria-label="歌词展示">
+        <div class="lyrics-album-bar">
+          <span class="song-stage-title" id="song-stage-title">01. 写给自己的40岁</span>
+          <button class="pill-btn" id="open-tracklist-btn" type="button">选歌列表</button>
+        </div>
+
+        <div class="lyrics-viewport" id="lyrics-viewport"></div>
+
+        <div class="wave-caption">
+          <span class="live-dot"></span>
+          <span id="stage-album-indicator">刘朝华音乐作品集</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部播放控制栏 -->
+    <footer class="player-dock-wrapper">
+      <div class="player-dock">
+        <div class="dock-top-row">
+          <div class="now-playing">
+            <div class="mini-art" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+              </svg>
+            </div>
+            <div class="now-playing-info">
+              <span class="now-playing-title" id="now-playing-title">写给自己的40岁</span>
+              <span class="now-playing-artist" id="now-playing-artist">刘朝华 · 原创作品</span>
+            </div>
+          </div>
+
+          <div class="control-buttons">
+            <button class="icon-btn" id="prev-btn" type="button" aria-label="上一首">
+              <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+            </button>
+            <button class="icon-btn play-btn" id="play-btn" type="button" aria-label="播放/暂停">
+              <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="icon-btn" id="next-btn" type="button" aria-label="下一首">
+              <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-row">
+          <span id="current-time">0:00</span>
+          <div class="progress-bar" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span id="total-time">0:00</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 隐藏的音频播放器 -->
+  <audio id="audio-player" preload="metadata"></audio>
+
+  <script>
+    // 1. 专辑与第 1 批歌曲数据（1–7 首）
+    const albumsData = {
+      original: {
+        badge: '原创专辑 · 刘朝华',
+        title: '原创作品',
+        subtitle: '共 28 首原创歌曲（点击即播）',
+        tracks: [
+          {
+            num: '01',
+            title: '写给自己的40岁',
+            file: '原创作品/1. 写给自己的40岁.mp3',
+            lyrics: [
+              '朝阳日复一日地升起',
+              '从未给任何人停留',
+              '许多事未了待续',
+              '夕阳已降临山头',
+              '回想起30年前的童年',
+              '无忧无虑',
+              '拿着简陋的玩具',
+              '一颗糖就欢天喜地',
+              '这光景转瞬即逝',
+              '20年前那个情窦初开的小子',
+              '为了初恋的姑娘费尽了心思',
+              '缘来缘去',
+              '喜爱的，被爱的，相恋的',
+              '10年前他错过了，获得过，失去了',
+              '而今已到了人生的不惑',
+              '原来得意也好，伤心也罢，一笔带过',
+              '左手掐一支香烟',
+              '右手握一瓶烈酒',
+              '轻吸一口香烟',
+              '猛灌一口烈酒',
+              '喔～喔',
+              '从前的理想还在脑海翻腾着',
+              '眼下的生活让人失去了自我',
+              '那豪情壮志的誓言曾经滔滔不绝的说',
+              '今天过后我会变得沉默'
+            ],
+            times: [30.0, 37.75, 41.25, 46.5, 51.25, 69.5, 71.75, 78.75, 87.75, 91.0, 96.75, 101.75, 103.5, 107.75, 123.25, 127.25, 132.5, 138.25, 141.0, 146.75, 149.5, 154.0, 160.5, 164.0, 171.25],
+            times: [30.0, 33.25, 38.0, 41.25, 44.75, 46.5, 48.0, 58.75, 66.5, 71.75, 79.5, 88.0, 91.0, 92.5, 96.5, 99.25, 103.25, 105.25, 109.25, 116.25, 119.25, 122.5, 125.5, 129.0, 132.5, 138.5, 141.0]
+          },
+          {
+            num: '02',
+            title: '重庆小段',
+            file: '原创作品/2. 重庆小段.mp3',
+            lyrics: [
+              '这是个魔幻的山城 巴渝的后生',
+              '这里的男女老少',
+              '在渝江边，半山腰和山之巅 摆龙门阵',
+              '水码头的石梯路 绕着下半城的黄葛树',
+              '蜿蜒至寺庙的大门',
+              '云里的雾恍如美妙画卷的出处',
+              '古镇的石板路 历经千年的洗礼',
+              '仍泰然自若',
+              '熙熙攘攘的商铺 人潮拥簇',
+              '店家卖弄着姿态',
+              '吆喝: 好好吃，很好吃 这里的酸辣粉最好吃',
+              '端着小吃耳朵里又传来 大院的乐声',
+              '那绕梁之音不觉侧耳倾听',
+              '不觉侧耳听那绕梁之音',
+              '啊～',
+              '林林总总的各种玩意',
+              '印入眼帘五光十色',
+              '美味佳肴香飘百米',
+              '过往来客垂涎欲滴',
+              '啊～',
+              '我生在这里，长在这里',
+              '吃的是包子稀饭，麻辣小面',
+              '还有四季都不解馋的那道美食走起',
+              '烫～火锅',
+              '啊～'
+            ],
+            times: [17.25, 28.25, 34.75, 49.0, 58.0, 68.0, 79.25, 96.75, 99.25, 115.75, 118.75, 130.75, 145.0, 152.5, 159.75, 163.5, 171.75, 179.5, 182.5, 187.25, 190.75, 196.25, 202.5, 213.75, 219.5],
+            times: [17.25, 25.0, 28.25, 42.75, 49.0, 51.75, 57.0, 68.0, 69.5, 78.75, 83.25, 96.75, 107.0, 115.75, 119.5, 124.5, 126.75, 130.75, 134.5, 142.25, 146.0, 148.25, 157.25, 163.5, 169.5, 171.75, 173.25]
+          },
+          {
+            num: '03',
+            title: '春江伴唱晚',
+            file: '原创作品/3.  春江伴唱晚.mp3',
+            lyrics: [
+              '夕阳高高地定在山巅',
+              '蝉鸟知知地响在耳边',
+              '忙里偷闲行往私塾廊间',
+              '犬子的心向渝水涟',
+              '徒步尘间 吾心易迁',
+              '世事恩怨 渐行渐远',
+              '愿得逸闲 无挂无牵',
+              '此生无憾 但闻渔舟唱晚',
+              '凡尘路 有几多坎坷',
+              '谁是谁非 无需太执着',
+              '寡心吾念 愿得伊人合',
+              '晚霞余辉 相伴斜阳落'
+            ],
+            times: [35.25, 53.5, 75.25, 98.75, 114.5, 128.25, 139.0, 148.25, 158.75, 167.5, 177.5, 187.25],
+            times: [35.25, 45.75, 60.75, 75.25, 86.75, 98.75, 106.25, 118.0, 129.0, 137.0, 141.75, 149.0, 155.25, 156.75]
+          },
+          {
+            num: '04',
+            title: '夜曲',
+            file: '原创作品/4. 夜曲.mp3',
+            lyrics: [
+              '山间的路弯又弯',
+              '溪水映月缓流潺',
+              '远处人家炊烟冉',
+              '过往归人轻擦肩',
+              '庭院内的烛光闪烁着火焰',
+              '小狗闻步迎面前',
+              '案桌菜肴几碟 高瓶矮盏',
+              '老猫扫尾懒睁眼',
+              '儿归啊～ 归啦',
+              '日日念叨的牵挂',
+              '嗯 回啦～ 儿回啦',
+              '星月相伴吾归家 归家'
+            ],
+            times: [21.25, 25.75, 31.0, 44.0, 46.25, 52.25, 55.75, 59.5, 64.0, 67.5, 71.75, 75.0],
+            times: [21.25, 25.75, 27.0, 31.0, 34.5, 46.0, 49.0, 52.25, 53.75, 56.0, 59.0, 61.75, 64.0, 65.5]
+          },
+          {
+            num: '05',
+            title: '去河边',
+            file: '原创作品/5. 去河边.mp3',
+            lyrics: [
+              '三月间已春天',
+              '重庆温度早晚似冬天',
+              '中午一点至下午四点',
+              '人们也能感到夏天已不远',
+              '儿子傲傲早上起床总让人叫',
+              '第一件事儿不是穿衣叠被',
+              '而是冲进厕所洗头尿尿',
+              '他真诚善良爱助人为乐',
+              '看着他渐渐长大',
+              '心里有阳光',
+              '女儿尊仪宁静致远善解人意',
+              '美丽漂亮的小脸蛋',
+              '心中装的是坚毅',
+              '一些过去她只字不提',
+              '我明白她需要鼓励',
+              '身边的她温柔贤德女当家',
+              '勤俭节约舍己为家',
+              '有事总与我商量',
+              '把一切给咱家',
+              '生活琐事柴米油盐',
+              '今天过去明天又见',
+              '自己努力为了家人',
+              '一起去河边'
+            ],
+            times: [17.5, 22.0, 34.5, 41.75, 51.5, 68.5, 75.0, 85.25, 89.5, 95.5, 99.5, 107.25, 112.25, 115.25, 118.75, 122.5, 128.5, 131.5, 133.25, 137.0, 142.75, 146.0, 151.0],
+            times: [17.5, 18.75, 24.5, 34.5, 41.75, 48.75, 54.5, 65.75, 72.75, 75.0, 78.0, 85.25, 87.0, 89.5, 95.5, 99.5, 105.0, 107.25, 111.25, 112.75, 115.25, 116.75, 118.75, 120.75, 122.25]
+          },
+          {
+            num: '06',
+            title: '自私的解药',
+            file: '原创作品/6. 自私的解药.mp3',
+            lyrics: [
+              '生来就爱自由',
+              '在哪儿都待不久',
+              '谁都猜不透',
+              '你想稳定的守候',
+              '停下不愿漂流',
+              '都懂的永久',
+              '你们相处了多久?',
+              '彼此真的明白对方感受?',
+              '或许此刻答案只有一个',
+              'NO！NO！NO！',
+              '别想着要挽留',
+              '当他决定转身以后',
+              '看一秒背影就足够',
+              '人们太多问题',
+              '感到无法适从难以接受',
+              '那是自顾自己立场',
+              '不换位思考的相互为难',
+              '只要交换位置',
+              '想想他的处境为何这般',
+              '也许就会放下彼此的态度',
+              '变得释然',
+              '这是自私的解药'
+            ],
+            times: [13.5, 16.25, 18.75, 21.5, 27.0, 30.0, 34.25, 38.75, 44.5, 49.75, 52.75, 56.25, 60.0, 64.75, 69.75, 74.75, 77.75, 82.0, 85.0, 89.75, 96.25, 100.75],
+            times: [13.5, 15.5, 17.0, 18.75, 21.5, 24.75, 27.0, 28.5, 33.75, 37.0, 38.75, 41.5, 44.5, 48.25, 49.75, 52.75, 56.25, 59.25, 63.0, 64.75, 69.75, 71.25, 72.75, 74.75]
+          },
+          {
+            num: '07',
+            title: '装',
+            file: '原创作品/7. 装.mp3',
+            lyrics: [
+              '夏天刚过',
+              '便天凉好个秋',
+              '就如分开后的我们',
+              '不再为谁等候',
+              '是你的就带走',
+              '留下只会让我心难受',
+              '都明白不能重来',
+              '大部分人表面上风流',
+              '就像传说中的英雄',
+              '不惧哀愁',
+              '从容微笑不肯回头',
+              '左手举高和往事挥手',
+              '右手紧攥着拳头',
+              '紧咬着牙血往喉咙里流',
+              '心已开始漂流',
+              '流浪到哪儿也不是尽头',
+              '有些经历只有自己受',
+              '伤已弥满全身',
+              '以为世事对我自有分寸',
+              '强颜欢笑能让自己',
+              '看来像个勇敢的人',
+              '我还是得装',
+              '直到痛得麻木不仁'
+            ],
+            times: [34.5, 37.75, 41.5, 54.0, 56.75, 63.75, 71.25, 78.5, 85.75, 94.5, 96.5, 102.0, 107.25, 110.5, 118.0, 122.0, 132.25, 135.75, 139.25, 146.5, 153.75, 158.5, 162.5],
+            times: [34.5, 37.75, 39.25, 42.25, 48.5, 54.0, 59.5, 63.75, 67.75, 71.5, 78.5, 81.5, 85.75, 89.5, 94.5, 96.5, 102.0, 105.0, 107.25, 110.25, 114.5, 117.75, 119.25, 125.0, 126.5]
+          },
+          {
+            num: "08",
+            title: "醒不了的酒",
+            file: "原创作品/8. 醒不了的酒.mp3",
+            lyrics: [
+              "昨夜的酒着实上头",
+              "天旋地转 万物晃悠悠",
+              "说过的话既然讲出口",
+              "良驹若追 吾等未停留",
+              "谁人不想琼楼玉宇",
+              "海味山珍",
+              "吾只念小啜细菜",
+              "有屋栖身",
+              "尔等欲览四书五经",
+              "步步高升",
+              "寡唯愿枕边内人",
+              "休要念经",
+              "她说这世事哪儿来的公平",
+              "你苦苦挣扎一辈子的",
+              "他生下就比你行",
+              "若奋斗可以抚平你卑微的心灵",
+              "那苦一辈子也是你的命",
+              "我喝～",
+              "这酒里诠释着曾经",
+              "不用计较太多",
+              "那毫无意义",
+              "若看清了人性的阴影",
+              "那醉生梦死",
+              "太多人不愿醒"
+            ],
+            times: [33.5, 45.25, 61.0, 71.0, 79.25, 84.0, 88.5, 92.75, 98.0, 101.75, 103.5, 110.75, 113.25, 119.0, 145.75, 168.5, 177.25, 185.0, 190.75, 195.0, 199.5, 202.25, 207.75, 209.25],
+            times: [33.5, 42.0, 54.0, 57.25, 69.0, 71.0, 72.75, 77.5, 79.5, 83.0, 84.5, 89.25, 90.75, 95.0, 99.75, 102.75, 109.25, 113.25, 115.5, 118.5, 121.25, 135.5, 151.75, 159.0, 172.5, 174.0]
+          },
+          {
+            num: "09",
+            title: "成长是",
+            file: "原创作品/9. 成长是.mp3",
+            lyrics: [
+              "有些人遇见一眼万年 有些心动",
+              "一旦开始就覆水难收",
+              "但没有什么是永久",
+              "也没有什么会很久",
+              "寻个借口谁都可以先走",
+              "不要轻易选择放弃",
+              "因成长无法逃避",
+              "欲得到很多 就要付出更多",
+              "有种倔强 名叫执着",
+              "让你心动的已感动不了你",
+              "让你悲伤的已不再有泪滴",
+              "现实压得你呼吸都吃力",
+              "也不让人看到心里的忧虑",
+              "所以说 生活啊 总会经历坎坷",
+              "只要活着就还有选择",
+              "不管是得意的 亦或是失意的",
+              "坦然面对所有结果",
+              "所以说生活啊",
+              "就要努力活着",
+              "有得有失",
+              "起起落落",
+              "成长在于过往里的获得",
+              "知足感恩就拥有快乐",
+              "成长是………"
+            ],
+            times: [27.75, 38.75, 46.75, 49.75, 59.5, 67.0, 75.25, 78.75, 87.0, 93.75, 101.0, 108.25, 115.25, 121.5, 128.75, 133.0, 138.75, 143.0, 146.0, 150.25, 153.0, 154.5, 161.0, 165.0],
+            times: [27.75, 35.25, 39.0, 46.5, 48.0, 52.5, 59.5, 61.0, 67.0, 72.5, 78.75, 82.5, 88.75, 94.0, 101.0, 103.75, 110.0, 111.75, 115.5, 117.75, 119.25, 120.75, 124.5, 128.75, 132.5, 134.0]
+          },
+          {
+            num: "10",
+            title: "半只歌",
+            file: "原创作品/10. 半只歌.mp3",
+            lyrics: [
+              "提笔写词无灵感",
+              "蜜蜂儿打窗闹声喧",
+              "远望窗外 绿茵顶端",
+              "麻雀儿窜其间",
+              "噢飞不见",
+              "楼下的小贩争声呐喊",
+              "可未见有人回应一言",
+              "过往的汽车呜呜连连",
+              "想关上门窗噢拉窗帘",
+              "太阳它若隐若现照着房门",
+              "对面阳台上",
+              "那老头儿 你啥眼神",
+              "我只是一个自由散漫的年青人",
+              "但是衣不得体咱也不出门",
+              "唷...嗨～唷 略...嗨～略",
+              "唷...嗨～唷 略...嗨～略",
+              "衣不得体 不出门"
+            ],
+            times: [14.0, 17.75, 22.75, 26.5, 41.0, 43.0, 48.5, 51.75, 55.25, 69.75, 76.0, 77.25, 84.0, 90.75, 97.75, 107.25, 116.5],
+            times: [14.0, 17.75, 21.25, 23.25, 25.0, 26.5, 40.75, 44.75, 48.5, 50.0, 52.75, 54.5, 66.5, 70.0, 74.75, 80.75, 84.25, 86.75, 88.25]
+          },
+          {
+            num: "11",
+            title: "好好学习",
+            file: "原创作品/11. 好好学习.mp3",
+            lyrics: [
+              "家里空气闷闷地",
+              "想出门透透气",
+              "扭头往窗外看",
+              "嗯 竟然下起雨",
+              "秒针旋转滴答滴",
+              "雨棚也嗒滴滴",
+              "发呆望着天花板",
+              "嗯 还是不想起",
+              "我们都有 赖床的经历",
+              "到点不想起",
+              "但一天这么多事情",
+              "不起来怎么去处理 嗯 立刻起",
+              "我也懒得出去",
+              "外面正下着雨",
+              "心若早已游离",
+              "嗯 定成落汤鸡",
+              "年少学习不努力",
+              "成天想着游戏",
+              "转眼到了毕业季",
+              "嗯 该咋地 咋地",
+              "我们都曾想过逃避",
+              "这烦人的学习",
+              "但想到未来的自己",
+              "没本事如何活下去",
+              "嗯 好好学习"
+            ],
+            times: [19.25, 25.0, 29.25, 35.5, 41.0, 47.75, 51.5, 57.0, 61.0, 66.5, 70.0, 78.0, 90.0, 94.0, 100.75, 104.75, 110.0, 114.0, 118.0, 123.5, 127.5, 131.0, 135.25, 139.0, 148.5],
+            times: [19.25, 21.0, 25.0, 29.25, 31.75, 35.5, 37.25, 43.5, 47.75, 51.5, 54.5, 57.5, 62.75, 65.0, 68.5, 70.0, 72.0, 78.0, 81.75, 84.75, 90.0, 94.0, 96.5, 100.75, 104.75, 108.5, 110.0]
+          },
+          {
+            num: "12",
+            title: "等你归",
+            file: "原创作品/12. 等你归.mp3",
+            lyrics: [
+              "沉闷地 五月天",
+              "清晨雨 午后阴",
+              "就如同你我多舛的曾经",
+              "很小心 靠近你",
+              "你不言 我不语",
+              "但往事总在心里",
+              "挥之不去",
+              "你像青鸟划破天际",
+              "优雅美丽让人着迷",
+              "我困在你出现的地域",
+              "发呆慌乱 定睛望着你",
+              "快回去 啊 天黑恐下雨",
+              "我等你 嗯 你说的归期"
+            ],
+            times: [12.0, 29.0, 31.5, 46.0, 61.25, 68.0, 72.0, 75.75, 80.25, 84.25, 90.0, 97.0, 100.75],
+            times: [12.0, 25.0, 30.5, 36.0, 43.5, 45.75, 61.25, 64.75, 68.0, 69.75, 75.75, 78.75, 82.0, 85.25, 86.75]
+          },
+          {
+            num: "13",
+            title: "时间",
+            file: "原创作品/13. 时间.mp3",
+            lyrics: [
+              "昨天 已走远",
+              "抓不住 只剩怀念",
+              "今天 就在眼前",
+              "尽力争 哪敢闭眼",
+              "明天 在心里面",
+              "有期望 不再遗憾",
+              "再不舍 不甘愿",
+              "也阻止不了黎明星出现",
+              "再艰辛 再可怜",
+              "也改变不了太阳沉西山",
+              "爸爸劝我好声读书",
+              "说书读 才有出路",
+              "说读书 才有金窝 银窝",
+              "和地位香饽饽",
+              "我目前想不到那么多",
+              "感觉不如自己的臭狗窝",
+              "爸爸请不要再啰嗦",
+              "娃儿给你倒酒",
+              "喝高了郭人去唱歌"
+            ],
+            times: [25.75, 28.75, 37.25, 48.25, 59.25, 65.5, 77.25, 82.75, 97.5, 102.5, 113.25, 118.75, 126.0, 137.0, 145.0, 150.25, 157.5, 162.25, 165.25],
+            times: [25.75, 28.0, 31.75, 37.0, 43.5, 48.5, 54.25, 59.5, 71.75, 73.75, 82.75, 92.25, 97.25, 102.5, 104.75, 108.0, 115.25, 119.0, 124.25, 128.75, 130.25]
+          },
+          {
+            num: "14",
+            title: "圣诞往事",
+            file: "原创作品/14. 圣诞往事.mp3",
+            lyrics: [
+              "多年前实习的姑娘某某霞",
+              "那年闭月羞花芳龄未十八",
+              "某某华厌倦了漂荡的生涯",
+              "掐指一算枉过了二十有加",
+              "缘分它神奇地策划",
+              "两人相遇在南山顶上的农家",
+              "二年以后他们成了家",
+              "日子过得倒是朴实无华",
+              "柴米油盐也无为其它",
+              "二十六七的她换了份工作为了升华",
+              "三十出头的他仍旧摸爬滚打",
+              "不久的日子她找到他",
+              "说有人优秀 已超过他了",
+              "嗯～不想多话",
+              "嗯…他像个哑巴",
+              "某某华不应在平淡中让她虚度年华",
+              "某某霞不该让负心的人代替了他",
+              "这世事的纷扰总让人心乱如麻",
+              "抽刀断了伤心却增了许多白发",
+              "又是一个圣诞夜心情复杂",
+              "现如今这两人都有各自的家",
+              "南山的农家犹在飘落着雪花",
+              "当年他不该在屋顶吻她的脸颊"
+            ],
+            times: [19.75, 30.75, 38.25, 51.0, 57.25, 72.75, 83.25, 90.0, 96.75, 132.75, 140.5, 151.5, 154.5, 160.0, 165.25, 170.5, 179.0, 186.75, 194.25, 203.75, 207.5, 217.0, 236.5],
+            times: [19.75, 27.75, 35.25, 38.75, 45.75, 53.5, 58.25, 72.75, 79.75, 86.75, 93.5, 108.5, 132.75, 135.0, 138.75, 144.5, 151.75, 159.0, 163.0, 168.0, 171.0, 177.0, 181.5, 185.0, 186.75]
+          },
+          {
+            num: "15",
+            title: "渐Rock & Roll",
+            file: "原创作品/15. 渐Rock & Roll.mp3",
+            lyrics: [
+              "前方的公路平坦宽阔延绵山坳",
+              "车内除了我都已渐渐睡了",
+              "转过镇头的界碑 到另一个村口",
+              "路有些许颠簸",
+              "人们跟车一起摇头晃脑",
+              "这现实的生活",
+              "你我麻木而机械地撑着 盼一天能挣脱",
+              "那些工作、学习、与人相处的善恶",
+              "有人在暗处看着你的一举一动",
+              "你执意寻他 声嘶力竭到吼破喉咙",
+              "有人在旁边刻意地道貌岸然",
+              "你看着眼前却不以为然",
+              "我想要带你逃离这黄粱一梦",
+              "舍去心中的空中阁楼",
+              "别信那些海市蜃楼",
+              "那本来是子虚乌有",
+              "你快... 跟我来 走进这Rock & Roll",
+              "我渐渐地…领着你 投入这Rock & Roll",
+              "不用迟疑这感受",
+              "甩开烦事之后",
+              "路越颠越快乐",
+              "大家挥手摇头",
+              "音量总嫌不够",
+              "渐渐地… Rock & Roll"
+            ],
+            times: [22.75, 42.25, 51.5, 64.25, 68.5, 92.5, 99.75, 109.75, 126.25, 139.0, 150.5, 161.25, 170.25, 185.25, 190.5, 197.25, 202.75, 218.75, 244.25, 249.75, 254.75, 261.0, 264.75, 268.5],
+            times: [22.75, 35.0, 44.75, 53.25, 58.5, 64.25, 67.25, 92.5, 99.75, 107.25, 114.75, 127.5, 134.75, 142.5, 147.25, 153.5, 157.0, 167.75, 187.0, 190.5, 193.5, 197.25, 200.25, 204.5, 213.25, 214.75]
+          },
+          {
+            num: "16",
+            title: "高兴就好",
+            file: "原创作品/16. 高兴就好.mp3",
+            lyrics: [
+              "拖着疲惫的躯壳下班回家",
+              "衣衫鞋袜褪去",
+              "斜躺沙发～累了",
+              "一旁的吉他表面沾满灰尘",
+              "琴弦稍稍调整",
+              "至于尘埃～ 懒得擦",
+              "家里的人们早已深深入眠",
+              "刚洗完澡的我精神百倍",
+              "～不想去睡",
+              "握在手里的手机",
+              "不由自主地",
+              "要么听歌 要么玩游戏",
+              "～不能自已",
+              "你管我懒惰也罢 邋遢也罢",
+              "你也管不着",
+              "这也不是你的家",
+              "说我不正经也罢",
+              "无所事事也罢",
+              "我要活得自我",
+              "我又不跟你过",
+              "～啦啦啦",
+              "高兴就好"
+            ],
+            times: [16.0, 49.25, 75.25, 103.75, 120.0, 123.0, 127.5, 134.25, 138.0, 142.5, 145.25, 147.75, 152.5, 156.25, 162.5, 164.0, 167.0, 170.0, 172.5, 176.0, 177.75, 181.75],
+            times: [16.0, 33.5, 48.75, 76.0, 90.25, 108.75, 120.0, 121.5, 125.75, 127.25, 129.5, 131.25, 134.25, 136.0, 138.75, 140.75, 142.5, 145.25, 146.75, 148.25, 151.25, 153.25, 154.75, 156.25]
+          },
+          {
+            num: "17",
+            title: "夏日的雨",
+            file: "原创作品/17. 夏日的雨.mp3",
+            lyrics: [
+              "夏日的雨本是急来匆去",
+              "偶尔的情况是不肯停息",
+              "这山城的道路它千沟万壑",
+              "出门的人涉水过街需要勇敢抉择",
+              "公路的样子已被磅礴大雨汇流成河",
+              "低洼处的井盖与下水道的怂恿",
+              "寻欢作乐",
+              "来往的小车不会游泳",
+              "对七高八低的水浪唯唯诺诺",
+              "不一小会儿车水马龙",
+              "尾灯全亮着",
+              "面前 一切僵持着",
+              "水不退却 谁也无可奈何",
+              "如同有些心事你逃不过去",
+              "只能扛着",
+              "若雨水仍然磅礴",
+              "你会干什么",
+              "狂按喇叭 闪超车灯",
+              "谁人能理你呢?",
+              "不如潜下心放点音乐",
+              "让自己浮躁的心幽下来",
+              "相信一切都会过去",
+              "雨水会渐退的",
+              "一切苦闷的心事也会释怀的",
+              "夏日的雨"
+            ],
+            times: [35.75, 43.5, 53.75, 64.25, 71.0, 78.75, 99.5, 102.5, 106.25, 112.75, 117.0, 119.75, 124.75, 130.0, 136.25, 139.5, 142.0, 146.5, 150.25, 154.0, 160.5, 166.5, 172.25, 176.0, 181.75],
+            times: [35.75, 40.5, 45.25, 56.25, 62.5, 68.75, 72.75, 74.25, 77.0, 84.0, 97.0, 99.5, 102.5, 104.5, 109.5, 111.0, 113.25, 116.5, 119.0, 120.5, 124.75, 128.0, 130.0, 132.0, 136.25, 139.5, 141.0]
+          },
+          {
+            num: "18",
+            title: "屈原",
+            file: "原创作品/18. 屈原.m4a",
+            lyrics: [
+              "无色 无味 无形 拟不定",
+              "情愿 夙愿 甘愿 悟心间",
+              "蛮夷肆虐 生灵涂炭",
+              "国将消亡 万物枯竭",
+              "楚子弊父即为王",
+              "众臣阿谀乱朝纲",
+              "饿殍遍野战硝烈",
+              "迫殉汉北汨罗江",
+              "无色 无味 无形 拟不定",
+              "情愿 夙愿 甘愿 悟心间",
+              "巍巍华夏 自强不息",
+              "厚德载物 世代传承",
+              "亦余心之所善兮",
+              "虽九死其犹未悔"
+            ],
+            times: [27.25, 42.0, 56.25, 69.0, 85.5, 106.75, 123.25, 135.75, 148.0, 167.5, 190.25, 215.5, 252.0, 269.5],
+            times: [27.5, 37.5, 46.5, 55.5, 61.5, 68.5, 78.75, 85.5, 101.75, 112.25, 127.5, 136.25, 145.5, 152.25, 161.5, 168.25]
+          },
+          {
+            num: "19",
+            title: "自嘲",
+            file: "原创作品/19. 自嘲.mp3",
+            lyrics: [
+              "深夜两点半还没睡",
+              "掰扯着点点滴滴错与对",
+              "真心付流水 谁愿被冷对",
+              "关系早已理不清 谁是谁非",
+              "不能想爱难能可贵",
+              "小心维持仍功亏一篑",
+              "是谁说过愿今生相随",
+              "转眼间与谁成双入对",
+              "如何 你能又如何",
+              "如果 其实没如果",
+              "只能自我解嘲 虚伪地说不错 还不错",
+              "没沦落到流离失所 不错 还不错",
+              "总有办法解决饥渴 不错 得过且过",
+              "如何 你能又如何",
+              "如果其实没如果",
+              "只能自我解嘲虚伪的说 不错 真不错",
+              "一个人也独得其乐 不错 真的不错",
+              "留些空间给下一个 未尝不可",
+              "嗯 未尝不可",
+              "如何 你又能如何",
+              "如果 其实没如果",
+              "只能自我解嘲虚伪的说 不错 真的不错",
+              "怡然自得 啦…… 怡然自得",
+              "嗯…… 悠然自得",
+              "浮生若梦 为欢几何"
+            ],
+            times: [29.5, 36.0, 49.25, 58.5, 74.25, 81.75, 97.0, 111.25, 117.0, 132.5, 138.0, 156.0, 164.5, 181.0, 193.25, 205.25, 227.5, 240.5, 249.25, 252.5, 259.25, 263.5, 276.25, 294.25, 302.0],
+            times: [29.5, 33.5, 39.5, 50.75, 57.5, 68.0, 74.25, 81.0, 94.5, 97.0, 104.25, 116.25, 132.5, 142.0, 144.5, 150.75, 160.25, 172.75, 178.5, 183.5, 193.25, 198.0, 220.75, 227.75, 237.75, 243.0, 244.5]
+          },
+          {
+            num: "20",
+            title: "荒唐",
+            file: "原创作品/20. 荒唐.mp3",
+            lyrics: [
+              "十月的深秋天气早转凉",
+              "衣柜的棉毛衫也派上了用场",
+              "怀念着我们的过往",
+              "天真地幻想着还能一如往常",
+              "给我买的衣衫就挂在衣架上",
+              "给你买的鞋子早已不知去了何方",
+              "我以为这感情固若金汤",
+              "其余的人都走不进你心房",
+              "你还是背后给了我一枪",
+              "我应声倒在冰冷的地板上",
+              "挣扎着四肢转身看你的模样",
+              "只要你流泪我会选择原谅",
+              "央求你再给我补上一枪",
+              "这一枪务必对准心脏",
+              "让子弹穿过胸膛",
+              "血溅在棉毛衫上",
+              "来结束我自以为是的荒唐"
+            ],
+            times: [16.0, 37.0, 79.75, 88.5, 92.75, 97.0, 101.75, 105.0, 110.75, 114.25, 117.0, 121.0, 124.75, 128.25, 131.5, 134.5, 136.5],
+            times: [16.0, 32.5, 61.75, 76.75, 88.5, 90.25, 94.25, 97.0, 100.0, 101.75, 104.0, 107.5, 110.75, 114.25, 115.75, 117.25, 119.0, 121.0, 122.5]
+          },
+          {
+            num: "21",
+            title: "六一",
+            file: "原创作品/21. 六一.mp3",
+            lyrics: [
+              "那天风和日丽",
+              "孩子们盛放着欢喜",
+              "手舞足蹈幸福洋溢",
+              "嘴里的小吃手上的玩具",
+              "更有个玩伴进入了生活里",
+              "六一 六一 六一 六一 六一 过来 六一",
+              "它听了呼唤冲了过来欢天喜地",
+              "歪着脑袋尾巴摇摆",
+              "肉嘟嘟的憨态可掬"
+            ],
+            times: [8.5, 33.25, 38.0, 43.75, 47.75, 56.75, 62.5, 68.25, 71.5],
+            times: [8.5, 29.25, 36.0, 38.0, 43.75, 47.75, 55.75, 58.75, 60.5, 64.25, 65.75]
+          },
+          {
+            num: "22",
+            title: "审判",
+            file: "原创作品/22. 审判.mp3",
+            lyrics: [
+              "有些话我想要对你说",
+              "压在心里已经过了许久",
+              "可每次与你分离的时候",
+              "那些话仍哽咽在喉咙",
+              "这些话我未能对你讲",
+              "不由得内心叵测反复靡常",
+              "越是压制邪念越心慌",
+              "自己是人还是魑魅魍魉",
+              "你做的那些不可告人的勾当",
+              "以为能瞒天过海一如往常",
+              "我发现了你不经意的异样",
+              "还要故作姿态装模作样",
+              "嘀嗒 嗒嗒",
+              "这些事摆在眼前勿用争辩",
+              "事已至此别再装作可怜",
+              "我不是什么耶稣如来神仙",
+              "你将为你的罪恶接受审判",
+              "接受审判～"
+            ],
+            times: [16.0, 48.25, 65.25, 85.5, 95.5, 101.75, 108.25, 115.5, 123.75, 131.0, 139.25, 146.5, 152.75, 156.25, 172.5, 187.5, 196.5, 203.5],
+            times: [16.0, 36.5, 54.5, 65.5, 80.0, 90.0, 96.5, 99.75, 104.75, 111.0, 115.5, 121.75, 125.5, 127.0, 132.5, 137.5, 142.0, 148.5, 152.5, 154.0]
+          },
+          {
+            num: "23",
+            title: "半空之夜",
+            file: "原创作品/23. 半空之夜.mp3",
+            lyrics: [
+              "想写一首情歌没有思路",
+              "嗯 有了",
+              "想着你我曾经历历在目",
+              "美丽邂逅满心踌躇",
+              "直到四目相对",
+              "我坚信你不会转身",
+              "一起登顶古刹鸿恩",
+              "静待夜幕缓缓降临",
+              "灯光逐渐亮起 斗艳满天繁星",
+              "辗转到了大剧院 人潮人海间",
+              "与你江畔把手牵 感觉比蜜甜",
+              "霓虹闪烁印眼帘 享受这人间",
+              "RiO一杯两杯我们似醉非醉",
+              "我在江东与你相约江北",
+              "呜啦 啦呀",
+              "这夜色陶醉",
+              "谁在半空中卸下了防备",
+              "呜啦 啦呀",
+              "相聚有时 离别亦有时",
+              "十指紧扣欲言又止",
+              "再会我的爱",
+              "别让眼泪落下来",
+              "相聚离开是缘分的常态",
+              "满怀期待下一次的",
+              "Mid-air night"
+            ],
+            times: [33.25, 46.25, 49.75, 64.25, 74.5, 83.0, 90.5, 105.0, 113.75, 120.75, 133.75, 147.5, 162.0, 172.75, 182.0, 186.25, 188.25, 195.5, 199.25, 205.25, 211.0, 214.5, 218.5, 224.75, 242.0],
+            times: [33.25, 37.5, 44.25, 52.0, 60.0, 69.25, 73.0, 77.5, 84.0, 100.0, 105.25, 114.5, 120.75, 128.75, 133.75, 135.75, 140.25, 148.25, 153.0, 158.75, 162.75, 168.5, 170.75, 176.5, 179.25, 188.0, 189.5]
+          },
+          {
+            num: "24",
+            title: "你是我的光",
+            file: "原创作品/24. 你是我的光（原唱）.m4a",
+            lyrics: [
+              "好吧 我都忘了",
+              "你走了有多久",
+              "这样的日子",
+              "何时才是尽头",
+              "想起你我曾经可以手牵手",
+              "如今只能看着照片泪流",
+              "你决然走 我不挽留",
+              "其实早已知道你我之间这结果",
+              "我也奋不顾身一心一意在你身旁",
+              "直到遍体鳞伤",
+              "直到肝裂断肠",
+              "我依然觉得",
+              "你是我的光"
+            ],
+            times: [21.0, 27.25, 34.25, 39.0, 52.25, 70.25, 84.0, 96.5, 116.75, 141.5, 150.0, 159.0, 169.75],
+            times: [0.25, 1.75, 3.25, 4.75, 6.25, 7.75, 9.25, 10.75, 12.25, 13.75, 15.25, 16.75, 18.25, 19.75, 21.25]
+          },
+          {
+            num: "25",
+            title: "相遇太晚",
+            file: "原创作品/25. 相遇太晚.m4a",
+            lyrics: [
+              "轻轻捧你在掌心",
+              "你是我今生的命",
+              "又到金秋好光景",
+              "与你对眸细语吟",
+              "你好似多彩画板",
+              "层林尽染",
+              "令我空白的内心",
+              "变得五彩斑斓",
+              "若问人生有何遗憾",
+              "那便是",
+              "相遇太晚",
+              "鸳鸯戏水欢",
+              "两只不离散",
+              "与你结为伴",
+              "沏茶换几盏"
+            ],
+            times: [26.0, 39.25, 52.75, 69.5, 84.25, 101.0, 110.25, 129.5, 146.75, 167.0, 174.25, 183.25, 192.5, 200.25, 210.25],
+            times: [0.0, 1.5, 3.0, 4.5, 6.0, 7.5, 9.0, 10.5, 12.0, 13.5, 15.0, 16.5, 18.0, 19.5, 21.0, 22.5, 24.0]
+          },
+          {
+            num: "26",
+            title: "愿",
+            file: "原创作品/26. 愿.m4a",
+            lyrics: [
+              "想着想着想着你",
+              "我的大美丽",
+              "时间溜走，更替四季",
+              "又临近你生辰日期",
+              "将那山上的野花采给你滴～",
+              "你的笑容那样美丽",
+              "与你泛舟于湖面相依相偎哎～",
+              "桨儿掀起层层涟漪～",
+              "一切的美好都是关于你",
+              "所有的吉祥都会伴随你",
+              "任它白驹过隙岁月匆匆去",
+              "执手偕老静守流年",
+              "将那山上的野花采给你滴～",
+              "你的笑容那样美丽",
+              "与你泛舟于湖面相依相偎哎～",
+              "桨儿掀起层层涟漪～",
+              "一切的美好都是关于你呀～",
+              "所有的吉祥都会伴随你啦～",
+              "任它白驹过隙岁月匆匆去啊～",
+              "执手偕老静守流年嗯～"
+            ],
+            times: [16.75, 23.0, 27.0, 33.25, 39.75, 51.5, 58.25, 71.0, 82.5, 91.75, 101.0, 109.75, 116.75, 129.25, 135.0, 149.0, 161.0, 174.5, 188.5, 203.25],
+            times: [16.75, 21.0, 24.5, 30.75, 32.5, 42.0, 46.5, 55.0, 64.0, 70.0, 74.0, 83.75, 88.0, 96.5, 104.75, 113.5, 119.75, 128.5, 138.0, 148.25, 157.0, 159.75]
+          },
+          {
+            num: "27",
+            title: "去流浪",
+            file: "原创作品/27. 去流浪原唱.mp3",
+            lyrics: [
+              "最近的心情常伴惆怅",
+              "谈不上哀怨 只是不再抱有期望",
+              "付出的已经是过往 得到了背叛与假象",
+              "谁也共情不到",
+              "我那千疮百孔的心脏",
+              "想要去远方 独自流浪",
+              "或许能找到 属于自己美好时光",
+              "一只狗蹲坐踏板上 后面载着必要的行囊",
+              "把苦恼也捆上",
+              "把它释放在风景向后的路旁",
+              "我要去流浪 流浪",
+              "让风吹过脸旁和昏暗的眼眶",
+              "对不住养我的爹娘 此时未能在您身旁",
+              "因为有些事情也不好对您讲",
+              "我要去流浪 流浪",
+              "驿站在河岸上、草丛间、桥墩旁",
+              "别了爱我的人你莫感伤",
+              "我辜负了相遇 在一起的过往",
+              "我要去流浪 流浪",
+              "朝着远方 那是自由的方向",
+              "就算风餐露宿容颜变沧桑",
+              "我仍坚信 眼里定会有光亮",
+              "哦～"
+            ],
+            times: [16.0, 52.0, 78.0, 101.0, 110.0, 122.25, 130.0, 137.75, 149.5, 153.25, 161.0, 165.0, 173.5, 183.5, 190.5, 196.0, 203.75, 209.5, 217.0, 221.25, 229.25, 236.5, 244.25],
+            times: [16.0, 46.0, 67.5, 85.5, 90.25, 98.25, 106.0, 122.25, 130.25, 134.0, 139.5, 142.5, 149.5, 155.5, 161.0, 165.0, 168.75, 173.5, 179.75, 182.5, 188.25, 192.25, 196.75, 199.75, 201.25]
+          },
+          {
+            num: "28",
+            title: "Hi",
+            file: "原创作品/28. Hi.m4a",
+            lyrics: [
+              "你说",
+              "喜欢安静的歌",
+              "我说",
+              "嗯好的",
+              "这节奏",
+              "快慢正适合",
+              "轻弹吉他",
+              "为你唱首歌",
+              "嘟～",
+              "三月的风",
+              "从南吹到北",
+              "让春暖",
+              "沁满你心扉",
+              "我静静地等你到来",
+              "待你来",
+              "目光将穿越人海"
+            ],
+            times: [16.25, 23.0, 41.25, 49.25, 58.5, 68.5, 80.0, 92.25, 104.0, 119.25, 134.0, 149.0, 158.75, 177.25, 203.25, 208.5],
+            times: [0.0, 1.5, 3.0, 4.5, 6.0, 7.5, 9.0, 10.5, 12.0, 13.5, 15.0, 16.5, 18.0, 19.5, 21.0, 22.5, 24.0, 25.5]
+          }
+        ]
+      },
+      performance: {
+        badge: '演绎专辑 · 刘朝华',
+        title: '演绎作品',
+        subtitle: '共 24 首演绎歌曲（点击即播）',
+        tracks: [
+          {
+                    "num": "01",
+                    "title": "别君叹",
+                    "file": "演绎作品/a1. 别君叹.mp3",
+                    "lyrics": [
+                              "渭城朝雨浥轻尘，客舍青青柳色新",
+                              "劝君更尽一杯酒，西出阳关无故人",
+                              "低吟白雪逢阳春，送君别去无知音",
+                              "高台孤矗昂首望，穹凄尽兮宙宇敞",
+                              "车马纵兮雁飞翔，春复秋往世无常",
+                              "幽清默兮落暗乡，何年何月蹉跎降",
+                              "莫问莫观你莫惆怅，山石林木无易样",
+                              "低吟白雪逢阳春，送君别去无知音",
+                              "高台孤矗昂首望，穹凄尽兮宙宇敞",
+                              "车马纵兮雁飞翔，春复秋往世无常",
+                              "幽清默兮落暗乡，何年何月蹉跎降",
+                              "莫问莫观你莫惆怅，山石林木无易样",
+                              "车马纵兮雁飞翔，春复秋往世无常",
+                              "幽清默兮落暗乡，何年何月蹉跎降",
+                              "莫问莫观你莫惆怅，山石林木无易样",
+                              "莫问莫观你莫惆怅，山石林木无易样"
+                    ]
+          },
+          {
+                    "num": "02",
+                    "title": "松烟入墨",
+                    "file": "演绎作品/a2. 松烟入墨（焦麻老）.mp3",
+                    "lyrics": [
+                              "折一枝寒山凝碧",
+                              "上有白雪堆积",
+                              "数不出青针瘦密",
+                              "云海苍茫万里",
+                              "燃一缕苍炱升起",
+                              "松香久散不去",
+                              "心思如余烬收集",
+                              "研磨得如此细腻",
+                              "总有一砚风雨",
+                              "流连过峰石贫瘠",
+                              "夫曰曲水流觞，已为陈迹.",
+                              "以千古而序",
+                              "总有一纸淋漓",
+                              "恣意如虬根百曲",
+                              "所谓老树迎客，林海奔啼",
+                              "分明是墨乡故里",
+                              "拨一炉枯炭未熄",
+                              "琥珀剔透欲滴",
+                              "避不开春潮带雨",
+                              "老街晒薪临溪",
+                              "投一把丁香碎粒",
+                              "捣作丹青浓郁",
+                              "光阴被冻入胶泥",
+                              "玲珑似一方印玺",
+                              "总有一砚风雨",
+                              "流连过峰石贫瘠",
+                              "夫曰曲水流觞，已为陈迹",
+                              "以千古而序",
+                              "总有一纸淋漓",
+                              "恣意如虬根百曲",
+                              "所谓老树迎客，林海奔啼",
+                              "分明是墨乡故里",
+                              "听说一点如漆",
+                              "是游龙灵眸初启",
+                              "几欲腾空破壁，扶摇而去",
+                              "将天地洞悉",
+                              "听说一行绝句",
+                              "残艳似故人手笔",
+                              "或于牌楼村驿，藤黄扇底",
+                              "恍然道:原来是你"
+                    ]
+          },
+          {
+                    "num": "03",
+                    "title": "思美人",
+                    "file": "演绎作品/a3. 思美人.mp3",
+                    "lyrics": [
+                              "长路迢迢",
+                              "思君在远方",
+                              "白驹驰骋",
+                              "星辰浩荡",
+                              "心郁伤",
+                              "浮云悠悠",
+                              "归鸟辞远乡",
+                              "上下求索",
+                              "舒我衷肠",
+                              "不回望",
+                              "思美人兮心若香",
+                              "思美人兮月苍凉",
+                              "我犹香草何来美人赏",
+                              "古人不及徒留一抹香",
+                              "思美人兮心自香",
+                              "思美人兮梦芬芳",
+                              "世人皆醉平生随沧浪",
+                              "鸿飞御我九天任高翔",
+                              "浮云悠悠",
+                              "归鸟辞远乡",
+                              "上下求索",
+                              "舒我衷肠",
+                              "不回望",
+                              "思美人兮心若香",
+                              "思美人兮月苍凉",
+                              "我犹香草何来美人赏",
+                              "古人不及徒留一抹香",
+                              "思美人兮心自香",
+                              "思美人兮梦芬芳",
+                              "世人皆醉平生随沧浪",
+                              "鸿飞御我九天任高翔",
+                              "思美人兮心若香",
+                              "思美人兮月苍凉",
+                              "我犹香草何来美人赏",
+                              "古人不及徒留一抹香",
+                              "思美人兮心自香",
+                              "思美人兮梦芬芳",
+                              "世人皆醉平生随沧浪",
+                              "鸿飞御我九天任高翔",
+                              "鸿飞御我九天任高翔"
+                    ]
+          },
+          {
+                    "num": "04",
+                    "title": "敕勒歌",
+                    "file": "演绎作品/a4. 敕勒歌（焦麻了）.mp3",
+                    "lyrics": [
+                              "心随天地走 意被牛羊牵",
+                              "大漠的孤烟 拥抱落日圆",
+                              "在天的尽头 与月亮聊天",
+                              "篝火映着脸 醉了套马杆",
+                              "心随天地走 寻找那达观",
+                              "情缘你在哪 姑娘问着天",
+                              "在天的尽头 与月亮把盏",
+                              "篝火映着脸 走马敕勒川",
+                              "敕勒川 阴山下",
+                              "天似穹庐 笼盖四野",
+                              "天苍苍 野茫茫",
+                              "风吹草低见牛羊",
+                              "敕勒川 阴山下",
+                              "天似穹庐 笼盖四野",
+                              "天苍苍 野茫茫",
+                              "风吹草低见牛羊",
+                              "心随天地走 意被牛羊牵",
+                              "大漠的孤烟 拥抱落日圆",
+                              "在天的尽头 与月亮聊天",
+                              "情缘你在哪 姑娘问着天",
+                              "情缘你在哪 走马敕勒川"
+                    ]
+          },
+          {
+                    "num": "05",
+                    "title": "相思赋予谁",
+                    "file": "演绎作品/a5. 相思赋予谁（焦麻了）.mp3",
+                    "lyrics": [
+                              "你说相思",
+                              "赋予谁",
+                              "明月妆台纤纤指",
+                              "年华偶然谁弹碎",
+                              "应是佳人春梦里",
+                              "忆不起双蛾眉",
+                              "翩跹霓裳烟波上",
+                              "几时共饮长江水",
+                              "而今夜雨十年灯",
+                              "我犹在顾念谁",
+                              "一番番青春未尽游丝逸",
+                              "思悄悄木叶缤纷霜雪催",
+                              "嗟呀呀昨日云髻青牡丹",
+                              "独默默桃花又红人不归",
+                              "你说相思",
+                              "赋予谁",
+                              "翩跹霓裳烟波上",
+                              "几时共饮长江水",
+                              "而今夜雨十年灯",
+                              "我犹在顾念谁",
+                              "一番番青春未尽游丝逸",
+                              "思悄悄木叶缤纷霜雪催",
+                              "嗟呀呀昨日云髻青牡丹",
+                              "独默默桃花又红人不归",
+                              "你说相思赋予谁",
+                              "你说相思它赋予谁"
+                    ]
+          },
+          {
+                    "num": "06",
+                    "title": "探河水清",
+                    "file": "演绎作品/a6. 探河水清（焦麻了）.mp3",
+                    "lyrics": [
+                              "桃叶那尖上尖",
+                              "柳叶儿就遮满了天",
+                              "在其位的这个明啊公",
+                              "细听我来言呐",
+                              "此事哎出在了京西蓝靛厂啊",
+                              "蓝靛厂那个火器营儿有一个宋老三呐啊",
+                              "提起那宋老三",
+                              "两口子卖大烟",
+                              "一辈子无有儿",
+                              "生了个女儿婵娟呐",
+                              "小妞哎年长到一十六啊",
+                              "起了个乳名儿",
+                              "荷花万字叫大莲呐啊",
+                              "姑娘她叫大莲",
+                              "俊俏那好容颜",
+                              "似鲜花无人采",
+                              "琵琶弦断无人弹呐啊",
+                              "奴好比貂蝉呐思吕布啊",
+                              "又好比那个阎婆惜坐楼想张三呐啊",
+                              "太阳它落了山",
+                              "秋虫儿闹声喧",
+                              "日思夜想的六哥哥",
+                              "来到了我的面前呐啊",
+                              "约下了今晚那三更来相会啊",
+                              "大莲我那个羞答答是低头无话言呐啊",
+                              "一更那鼓儿天",
+                              "姑娘她泪涟涟",
+                              "最可恨的这个二爹娘爱抽那鸦片烟呐",
+                              "耽误了小奴我的婚姻事啊",
+                              "青春要是过去",
+                              "这何处找少年呐啊",
+                              "二更那鼓儿发",
+                              "小六他把墙爬",
+                              "惊动了的这个上房屋痴了心的女娇娃呀",
+                              "伸出手打开了门双扇呐",
+                              "一把手我是拉住了哥哥那我的冤家呀啊",
+                              "五更那天大明",
+                              "爹娘他知道细情",
+                              "无耻的的这个丫头哎",
+                              "败坏了我的门庭啊",
+                              "今日里一定我是将你打呀",
+                              "皮鞭子的这个蘸凉水我定打不容情啊",
+                              "大莲她无话说",
+                              "被逼就跳了河",
+                              "惊动了的这个六哥哥",
+                              "来探清水河呀",
+                              "妹妹呀你死都是为了我呀",
+                              "大莲妹妹你慢点儿走",
+                              "等等六哥哥呀啊",
+                              "秋雨下连绵",
+                              "霜降那清水河",
+                              "好一对的这个痴情的人",
+                              "双双跳了河呀",
+                              "痴情的女子这多情的郎呀",
+                              "编成了那个小曲来探清水河 呀啊",
+                              "编成了那个小曲来探清水河 呀啊"
+                    ]
+          },
+          {
+                    "num": "07",
+                    "title": "姬和不如",
+                    "file": "演绎作品/a7. 姬和不如（焦麻了）.mp3",
+                    "lyrics": [
+                              "踏过青山昨日的落寞",
+                              "你扶楼阁弹一曲青涩",
+                              "念及昨夜那场翻云覆雨的痛彻",
+                              "你说人间苦难命也难逃折磨",
+                              "苦难生活日日的落寞",
+                              "我说万般皆是命是生活所迫",
+                              "不如菩提树下割肉喂鹰",
+                              "不如剃度出家斩断七情",
+                              "不如别相逢不如别相遇",
+                              "不如万劫不复了断性命",
+                              "不如日照大地无天下四季",
+                              "都不如都不如陪着你",
+                              "踏过青山昨日的落寞",
+                              "你扶楼阁弹一曲青涩",
+                              "念及昨夜那场翻云覆雨的痛彻",
+                              "你说人间苦难命也难逃折磨",
+                              "苦难生活日日的落寞",
+                              "我说万般皆是命是生活所迫",
+                              "不如菩提树下割肉喂鹰",
+                              "不如剃度出家斩断七情",
+                              "不如别相逢不如别相遇",
+                              "不如万劫不复了断性命",
+                              "不如日照大地无天下四季",
+                              "都不如都不如陪着你",
+                              "不如菩提树下割肉喂鹰",
+                              "不如剃度出家斩断七情",
+                              "不如别相逢不如别相遇",
+                              "不如万劫不复了断性命",
+                              "不如日照大地无天下四季",
+                              "都不如都不如陪着你",
+                              "都不如都不如陪着你"
+                    ]
+          },
+          {
+                    "num": "08",
+                    "title": "上海三月",
+                    "file": "演绎作品/a8. 上海三月.mp3",
+                    "lyrics": [
+                              "甜甜莓茶醉",
+                              "悠悠春雨喂",
+                              "往来今日无上海",
+                              "问寻难走心中一片白",
+                              "风飞进 灯光残",
+                              "忘却茶香独生叹",
+                              "是梦匆匆 几度烟火黄",
+                              "纵有时光难消亡",
+                              "是雨潺潺 不问窗外寒",
+                              "孤衾影 长夜莫过知己难",
+                              "这上海 无人来",
+                              "往事已故此景谁还在",
+                              "(念白)",
+                              "烛残漏断频欹枕",
+                              "起坐不能平",
+                              "世事漫随流水",
+                              "算来一梦浮生",
+                              "（摘自南唐李煜《乌夜啼·昨夜风兼雨》）",
+                              "甜甜莓茶醉",
+                              "悠悠春雨喂",
+                              "往来今日无上海",
+                              "问寻难走心中一片白",
+                              "风飞进 灯光残",
+                              "忘却茶香独生叹",
+                              "是梦匆匆 几度烟火黄",
+                              "纵有时光难消亡",
+                              "是雨潺潺 不问窗外寒",
+                              "孤衾影 长夜莫过知己难",
+                              "这上海 无人来",
+                              "往事已故此景谁还在",
+                              "这上海 无人来",
+                              "往事已故此景谁还在"
+                    ]
+          },
+          {
+                    "num": "09",
+                    "title": "沏春",
+                    "file": "演绎作品/a9. 沏春.mp3",
+                    "lyrics": [
+                              "青青茶尖染清香",
+                              "悠悠春风惹忧伤",
+                              "炉上煮沸花间露",
+                              "最是功夫茶与汤",
+                              "亭前离人诉衷肠",
+                              "声声琵琶催鸳鸯",
+                              "如今绿枝几点红",
+                              "遥想当年你容妆",
+                              "再沏一壶春",
+                              "身边无佳人",
+                              "难舍旧情意",
+                              "相思落满地",
+                              "再敬一杯茶",
+                              "了一生牵挂",
+                              "七层琉璃塔",
+                              "静静看繁华",
+                              "亭前离人诉衷肠",
+                              "声声琵琶催鸳鸯",
+                              "如今绿枝几点红",
+                              "遥想当年你容妆",
+                              "再沏一壶春",
+                              "身边无佳人",
+                              "难舍旧情意",
+                              "相思落满地",
+                              "再敬一杯茶",
+                              "了一生牵挂",
+                              "七层琉璃塔",
+                              "静静看繁华",
+                              "再沏一壶春",
+                              "窗前雨纷纷",
+                              "天色近黄昏",
+                              "我笑我情深",
+                              "再敬一杯茶",
+                              "再作一幅画",
+                              "画中没有你",
+                              "何处叫做家",
+                              "再沏一壶春",
+                              "一壶春",
+                              "再敬一杯茶",
+                              "一杯茶"
+                    ]
+          },
+          {
+                    "num": "10",
+                    "title": "武家坡",
+                    "file": "演绎作品/a10. 武家坡.mp3",
+                    "lyrics": [
+                              "三姐",
+                              "千错万错",
+                              "乃是为夫一人之错",
+                              "你你你你你你",
+                              "你就宽恕了罢",
+                              "啊~我的妻",
+                              "王氏宝钏",
+                              "可怜你守在寒窑",
+                              "可怜你孤孤单单",
+                              "苦等我薛男平贵",
+                              "整整一十八年",
+                              "啊～我的妻",
+                              "王氏宝钏",
+                              "我不该心起疑窦",
+                              "我不该口吐轻言",
+                              "落得个忘恩负义",
+                              "宛如欺了天",
+                              "待我将这一十八载",
+                              "从头说一番",
+                              "方知我薛平男",
+                              "昼夜回家赶",
+                              "只为夫妻两团圆",
+                              "忆昔当年泪不干",
+                              "彩楼绣球配良缘",
+                              "平贵降了红鬃战",
+                              "唐王犒封我督府官",
+                              "西凉国 造了反",
+                              "你的父上殿把本参",
+                              "逼我披挂到阵前",
+                              "拆散鸳鸯 天各一边",
+                              "黄沙滚 烽烟漫",
+                              "到后来我番邦驾坐在银安",
+                              "那一日宾鸿大雁衔罗衫",
+                              "才知道 三姐受熬煎",
+                              "啊～我的妻",
+                              "王氏宝钏",
+                              "可怜你守在寒窑",
+                              "可怜你孤孤单单",
+                              "苦等我薛男平贵",
+                              "整整一十八年",
+                              "啊～我的妻",
+                              "王氏宝钏",
+                              "我不该心起疑窦",
+                              "我不该口吐轻言",
+                              "落得个忘恩负义",
+                              "宛如欺了天",
+                              "待我将这一十八载",
+                              "从头说一番",
+                              "方知我薛平男",
+                              "昼夜回家赶",
+                              "只为夫妻两团圆",
+                              "八月十五月儿圆",
+                              "想起了夫妻们寒窑受尽了惨然",
+                              "抛下那西凉的江山无人管",
+                              "身骑着红鬃烈马走三关",
+                              "啊～我的妻",
+                              "王氏宝钏",
+                              "可怜你守在寒窑",
+                              "可怜你孤孤单单",
+                              "苦等我薛男平贵",
+                              "整整一十八年",
+                              "啊～我的妻",
+                              "王氏宝钏",
+                              "我不该心起疑窦",
+                              "我不该口吐轻言",
+                              "落得个忘恩负义",
+                              "宛如欺了天",
+                              "待我将这一十八载",
+                              "从头说一番",
+                              "方知我薛平男",
+                              "昼夜回家赶",
+                              "只为夫妻两团圆"
+                    ]
+          },
+          {
+                    "num": "11",
+                    "title": "喝汤",
+                    "file": "演绎作品/a11. 喝汤.mp3",
+                    "lyrics": [
+                              "悲，喜，爱，恨，愁，痛；",
+                              "齐了，煎汤。",
+                              "奈何，黄泉，三生，遗憾，放手，忘断；",
+                              "罢了，喝汤。",
+                              "遗情，宿命，五味尝过独差这一番；",
+                              "浮生，恨晚，放一页柳枝，看一眼忘川；",
+                              "举杯，喝完。",
+                              "奈何，黄泉，三生，遗憾，放手，忘断；",
+                              "罢了，喝汤。",
+                              "尘缘，长路，一身冷暖只留独梦残；",
+                              "此生，恨我，回首望情薄，离时人已淡；",
+                              "来世，再谈。",
+                              "啊……",
+                              "浮生，恨晚，放一页柳枝，看一眼忘川；",
+                              "举杯，喝完。",
+                              "放一页柳枝，看一眼忘川；",
+                              "举杯，喝完。"
+                    ]
+          },
+          {
+                    "num": "12",
+                    "title": "白露",
+                    "file": "演绎作品/a12. 白露.mp3",
+                    "lyrics": [
+            "白露 天光落半",
+            "又将晚",
+            "不安",
+            "那年 初春乍暖",
+            "却不觉",
+            "还寒",
+            "你看清风掠过草又生",
+            "那坦荡又何妨",
+            "你不问",
+            "我不讲",
+            "那就日日夜夜吟着歌",
+            "有人静静听",
+            "你不讲",
+            "我不想",
+            "那天 飞来了雁",
+            "划过北",
+            "向南",
+            "相惜 又四散渐远",
+            "那远走",
+            "又何难",
+            "你看清风掠过草又生",
+            "那坦荡又何妨",
+            "你不问",
+            "我不讲",
+            "那就日日夜夜吟着歌",
+            "有人静静听",
+            "你不讲",
+            "我不想",
+            "曾想抽刀断水水更流",
+            "直等千帆过尽后",
+            "断了青丝",
+            "人消瘦",
+            "借酒月下浇愁洒满楼",
+            "只等山花落尽后",
+            "断了心思",
+            "方能断了忧",
+            "你看清风掠过草又生",
+            "那坦荡又何妨",
+            "你不问",
+            "我不讲",
+            "那就日日夜夜吟着歌",
+            "有人静静听",
+            "你不讲",
+            "我不想"
+]
+          },
+          {
+                    "num": "13",
+                    "title": "声声慢",
+                    "file": "演绎作品/a13. 声声慢.mp3",
+                    "lyrics": [
+                              "青砖伴瓦漆",
+                              "白马踏新泥",
+                              "山花蕉叶暮色丛染红巾",
+                              "屋檐洒雨滴",
+                              "炊烟袅袅起",
+                              "蹉跎辗转宛然的你在哪里",
+                              "寻寻觅觅",
+                              "冷冷清清",
+                              "月落乌啼月牙落孤井",
+                              "零零碎碎",
+                              "点点滴滴",
+                              "梦里有花梦里青草地",
+                              "长发引涟漪",
+                              "白布展石矶",
+                              "河童撑杆摆长舟渡古稀",
+                              "屋檐洒雨滴",
+                              "炊烟袅袅起",
+                              "蹉跎辗转宛然的你在哪里",
+                              "寻寻觅觅",
+                              "冷冷清清",
+                              "月落乌啼月牙落孤井",
+                              "零零碎碎",
+                              "点点滴滴",
+                              "梦里有花梦里青草地",
+                              "青砖伴瓦漆",
+                              "白马踏新泥",
+                              "山花蕉叶暮色丛染红巾",
+                              "屋檐洒雨滴",
+                              "炊烟袅袅起",
+                              "蹉跎辗转宛然的你在哪里"
+                    ]
+          },
+          {
+                    "num": "14",
+                    "title": "哪吒",
+                    "file": "演绎作品/a14. 哪吒.mp3",
+                    "lyrics": [
+            "如果我年少不轻狂",
+            "兴风不作浪",
+            "不那么嫉恶如仇",
+            "读懂世态炎凉",
+            "如果我卑躬一笑",
+            "然后摧眉折腰",
+            "是不是大事化小",
+            "忍气吞声罢了",
+            "好歹父子一场",
+            "道别的话不要讲",
+            "今生养育之恩",
+            "来世报偿",
+            "求赐我宝剑一把",
+            "然后转过脸庞",
+            "我一人做事一人当",
+            "且待我三头六臂火尖枪",
+            "有谁人能阻挡",
+            "脚踩风火踏破凌霄上",
+            "且待我除暴安良正义张",
+            "再回到你身旁",
+            "区区神仙不做也罢",
+            "如果我卑躬一笑",
+            "然后摧眉折腰",
+            "是不是大事化小",
+            "忍气吞声罢了",
+            "好歹父子一场",
+            "道别的话不要讲",
+            "今生养育之恩",
+            "来世报偿",
+            "求赐我宝剑一把",
+            "然后转过脸庞",
+            "我一人做事一人当",
+            "且待我三头六臂火尖枪",
+            "有谁人能阻挡",
+            "脚踩风火踏破凌霄上",
+            "且待我除暴安良正义张",
+            "再回到你身旁",
+            "区区神仙不做也罢",
+            "且待我三头六臂火尖枪",
+            "有谁人能阻挡",
+            "脚踩风火踏破凌霄上",
+            "且待我除暴安良正义张",
+            "再回到你身旁",
+            "区区神仙不做也罢"
+]
+          },
+          {
+                    "num": "15",
+                    "title": "须尽欢",
+                    "file": "演绎作品/a15. 须尽欢.mp3",
+                    "lyrics": [
+                              "城南 没有你",
+                              "风语 诉悲情",
+                              "花落过 花开",
+                              "容我一人听曲释怀",
+                              "人生得意须尽欢 一首情歌两难",
+                              "我们为何一别两宽（一拍两散）",
+                              "人生得意须尽欢",
+                              "情味腐烂",
+                              "南北再无孤雁往来",
+                              "人生得意须尽欢 倦看烟雨江南",
+                              "梦里无人生还",
+                              "人生得意须尽欢 时辰太晚",
+                              "绵绵温情差你时寒",
+                              "城北 参透我",
+                              "是你 深情期许过",
+                              "人生尚有来处",
+                              "却只剩归途",
+                              "我纵笔争取从容",
+                              "人生得意须尽欢 一首情歌两难",
+                              "我们别再一拍两散",
+                              "人生得意须尽欢 情味腐烂",
+                              "字里行间谈离散",
+                              "人生得意须尽欢 借旧俗人作伴",
+                              "我懂此情入戏为怀",
+                              "人生得意须尽欢 悲歌曲调唱完",
+                              "情话不再相伴",
+                              "人生得意须尽欢 烟雨江南",
+                              "梦里无人生还",
+                              "人生得意须尽欢 遇你可算晚",
+                              "绵绵温情差你时寒",
+                              "人生得意须尽欢 一首情歌两难",
+                              "我们别再一拍两散",
+                              "人生得意须尽欢 怪情涣散",
+                              "剩我四季贪念爱"
+                    ]
+          },
+          {
+                    "num": "16",
+                    "title": "观溪",
+                    "file": "演绎作品/a16. 观溪（音乐厅）.m4a",
+                    "lyrics": [
+                              "清泉寺外又逢新雨",
+                              "花又重开柳再绿",
+                              "两盏清茶解神清",
+                              "却闻鹃声带寒意",
+                              "蕲水清泉寺临兰溪",
+                              "溪水西流东归去",
+                              "闲庭信步石阶下",
+                              "只见光阴逆转袭",
+                              "山下兰芽短浸溪",
+                              "松间沙路净无泥",
+                              "萧萧暮雨子规啼",
+                              "谁道人生无再少",
+                              "门前流水尚能西",
+                              "休将白发唱黄鸡",
+                              "蕲水清泉寺临兰溪",
+                              "溪水西流东归去",
+                              "闲庭信步石阶下",
+                              "只见光阴逆转袭",
+                              "山下兰芽短浸溪",
+                              "松间沙路净无泥",
+                              "萧萧暮雨子规啼",
+                              "谁道人生无再少",
+                              "门前流水尚能西",
+                              "休将白发唱黄鸡",
+                              "山下兰芽短浸溪",
+                              "松间沙路净无泥",
+                              "萧萧暮雨子规啼",
+                              "谁道人生无再少",
+                              "门前流水尚能西",
+                              "休将白发唱黄鸡",
+                              "休将白发唱黄鸡"
+                    ]
+          },
+          {
+                    "num": "17",
+                    "title": "白头吟",
+                    "file": "演绎作品/a17. 白头吟.m4a",
+                    "lyrics": [
+                              "皑如山上雪，皎若云间月。",
+                              "闻君有两意，故来相决绝。",
+                              "今日斗酒会，明旦沟水头。",
+                              "躞蹀御沟上，沟水东西流。",
+                              "凄凄复凄凄，嫁娶不须啼。",
+                              "愿得一心人，白头不相离。",
+                              "竹竿何袅袅，鱼尾何簁簁！",
+                              "男儿重意气，何用钱刀为！",
+                              "今日斗酒会，明旦沟水头。",
+                              "躞蹀御沟上，沟水东西流。",
+                              "凄凄复凄凄，嫁娶不须啼。",
+                              "愿得一心人，白头不相离。",
+                              "竹竿何袅袅，鱼尾何簁簁！",
+                              "男儿重意气，何用钱刀为！",
+                              "何用钱刀为！"
+                    ]
+          },
+          {
+                    "num": "18",
+                    "title": "那年那月",
+                    "file": "演绎作品/a18. 那年那月.m4a",
+                    "lyrics": [
+            "往往被你亲手填了一道伤痕",
+            "都是你曾最想去呵护的人",
+            "别指望独善其身",
+            "疼见者有份",
+            "走了心的未必是你最后的人",
+            "能一起踏进俗称是殿堂的门",
+            "可笑世间门里挣脱",
+            "门外有人望尘",
+            "这一生换了几人拥抱的体温",
+            "无缘的悲是落满心中的疹",
+            "和那次转身 相似的黄昏",
+            "会发作的闷",
+            "那年那月大雨倾盆 满街送伞的人",
+            "我等雨停一直等到了夜深",
+            "我看匆匆行人 都飞奔",
+            "毫不晃神",
+            "因为我的家中没有人等",
+            "那年那月淡了红尘 再没碰过眼神",
+            "床边再没散落女人的香粉",
+            "回忆里旧的花纹 捆的越来越深",
+            "缠成锋利的齿轮",
+            "绞了七情的根",
+            "我从不为她把我推进地狱而恨",
+            "毕竟她也是曾带我找天堂的人",
+            "都怪云贪恋她美",
+            "我一人坠落凡尘",
+            "宿命曾几亲手刻在掌心的纹",
+            "不见得痴心 能拗的过注定的分",
+            "她用几年熬过独身",
+            "我也有耳闻",
+            "后来都没再找人去论嫁谈婚",
+            "情爱是一次 疼一生的残忍",
+            "心中是埋放着故事和人",
+            "的乱葬的坟",
+            "那年那月大雨倾盆 满街送伞的人",
+            "我等雨停一直等到了夜深",
+            "我看匆匆行人 都飞奔",
+            "毫不晃神",
+            "因为我的家中没有人等",
+            "那年那月淡了红尘 再没碰过眼神",
+            "床边再没散落女人的香粉",
+            "回忆里旧的花纹 捆的越来越深",
+            "缠成锋利的齿轮",
+            "绞了七情的根",
+            "那年那月大雨倾盆 满街送伞的人",
+            "我等雨停一直等到了夜深",
+            "我看匆匆行人 都飞奔",
+            "毫不晃神",
+            "因为我的家中没有人等",
+            "那年那月淡了红尘 再没碰过眼神",
+            "床边再没散落女人的香粉",
+            "回忆里旧的花纹 捆的越来越深",
+            "缠成锋利的齿轮",
+            "绞了七情的根",
+            "回忆里旧的花纹 捆的越来越深",
+            "缠成锋利的齿轮",
+            "绞了你七情的根"
+]
+          },
+          {
+                    "num": "19",
+                    "title": "雕花楼",
+                    "file": "演绎作品/a19. 雕花楼.m4a",
+                    "lyrics": [
+                              "青檐苍苔",
+                              "缀红楼 花丛间",
+                              "丝竹声深",
+                              "谁把门 轻轻掩",
+                              "旧日伊人手",
+                              "穿针线 在窗前",
+                              "蓦然成烟",
+                              "寂寞亭栏",
+                              "风摇月 云吹断",
+                              "浮镂三千",
+                              "伤心事 难雕篆",
+                              "梦醒又几番",
+                              "叶落尽 流水转",
+                              "浮生聚散",
+                              "深院如酒",
+                              "往事几多愁",
+                              "潇潇烟雨蘸墨",
+                              "湿了谁衣袖",
+                              "只为这 满庭霜华",
+                              "青衫到白头",
+                              "蹉跎相守",
+                              "深院如卷",
+                              "诗书千万篇",
+                              "是谁把柔情断肠",
+                              "镌刻在此间",
+                              "惊梦处 廊边花田",
+                              "独坐在楼前",
+                              "一世凝眸",
+                              "寂寞亭栏",
+                              "风摇月 云吹断",
+                              "浮镂三千",
+                              "伤心事 难雕篆",
+                              "梦醒又几番",
+                              "叶落尽 流水转",
+                              "浮生聚散",
+                              "深院如酒",
+                              "往事几多愁",
+                              "潇潇烟雨蘸墨",
+                              "湿了谁衣袖",
+                              "只为这 满庭霜华",
+                              "青衫到白头",
+                              "蹉跎相守",
+                              "深院如卷",
+                              "诗书千万篇",
+                              "是谁把柔情断肠",
+                              "镌刻在此间",
+                              "惊梦处 廊边花田",
+                              "独坐在楼前",
+                              "一世凝眸",
+                              "惊梦处 廊边花田",
+                              "独坐在楼前",
+                              "一世凝眸",
+                              "缱绻"
+                    ]
+          },
+          {
+                    "num": "20",
+                    "title": "寻一个你",
+                    "file": "演绎作品/a20. 寻一个你.m4a",
+                    "lyrics": [
+                              "沉迷在你清澈的眼睛",
+                              "是途经最难忘的风景",
+                              "无人可比拟那些往昔",
+                              "灿若繁星",
+                              "每一个为你做的决定",
+                              "故事几经辗转未落笔",
+                              "一幕幕曾经脑海放映",
+                              "刻骨铭心",
+                              "不想不念不听",
+                              "心也不再泛起涟漪",
+                              "天灯亮起相聚别离",
+                              "人来人往终更替",
+                              "翻山越岭寻一个你",
+                              "不负此生不负相遇",
+                              "不负我偏向苦海去",
+                              "只为渡你",
+                              "踏遍荆棘寻一个你",
+                              "不远万里只为朝夕",
+                              "纵天下负尽不负你",
+                              "每一个为你做的决定",
+                              "故事几经辗转未落笔",
+                              "一幕幕曾经脑海放映",
+                              "刻骨铭心",
+                              "不想不念不听",
+                              "心也不再泛起涟漪",
+                              "天灯亮起相聚别离",
+                              "人来人往终更替",
+                              "翻山越岭寻一个你",
+                              "不负此生不负相遇",
+                              "不负我偏向苦海去",
+                              "只为渡你",
+                              "踏遍荆棘寻一个你",
+                              "不远万里只为朝夕",
+                              "纵天下负尽不负你",
+                              "翻山越岭寻一个你",
+                              "不负此生不负相遇",
+                              "不负我偏向苦海去",
+                              "只为渡你",
+                              "踏遍荆棘寻一个你",
+                              "不远万里只为朝夕",
+                              "纵天下负尽不负你"
+                    ]
+          },
+          {
+                    "num": "21",
+                    "title": "生辰",
+                    "file": "演绎作品/a21. 生辰.mp3",
+                    "lyrics": [
+                              "一思索就流泪的红尘",
+                              "它可有够沦陷的余生",
+                              "谁无害的一问似伤及灵魂",
+                              "悄揉碎早写好的掌纹",
+                              "若缘分有风声无人证",
+                              "怕一拆穿就凋谢的肉身",
+                              "不如借离分作思念生辰",
+                              "蜿蜒进更入骨的年轮",
+                              "花落去燕归来都认真",
+                              "把故事都封缄入齿唇",
+                              "缘浅草木深 绕路也一程",
+                              "不看你如潮落的眼神",
+                              "若缘分有风声无人证",
+                              "怕一拆穿就凋谢的肉身",
+                              "不如借离分作思念生辰",
+                              "蜿蜒进更入骨的年轮",
+                              "我跳入流泪的红尘",
+                              "也曾沦陷说余生的余生",
+                              "要几次转身 伤够一个人",
+                              "还迂回献一吻我灵魂",
+                              "将遗憾都追溯成吻痕",
+                              "也许能凭一瞬过一生",
+                              "山河湖海作回忆的替身",
+                              "萤火来掌灯 微雨来悦人",
+                              "给半分留半分我的真",
+                              "若缘分有风声无人证",
+                              "情话如恨 如时间的悼文",
+                              "不如借离分作思念生辰",
+                              "蜿蜒进更入骨的年轮",
+                              "迟暮我只能是孤枕"
+                    ]
+          },
+          {
+                    "num": "22",
+                    "title": "檐下声",
+                    "file": "演绎作品/a22. 檐下声.m4a",
+                    "lyrics": [
+                              "指尖一转",
+                              "旧纸微黄",
+                              "案前灯影",
+                              "落在你眉旁",
+                              "风掠过廊",
+                              "檐下竹响",
+                              "一声又一声",
+                              "像你低声讲",
+                              "琴声慢诉山河",
+                              "一弦一字都是你",
+                              "绕过青瓦 爬上老城墙里",
+                              "刻成谁心底的印记",
+                              "琴声慢诉山河",
+                              "回荡在岁月长席",
+                              "闭上眼睛 天地都安静",
+                              "只听见你住在旋律里",
+                              "茶未添香",
+                              "水先温凉",
+                              "你说人间",
+                              "苦乐一半尝",
+                              "我笑太轻",
+                              "你叹太傍",
+                              "音律偷走",
+                              "不敢说的慌",
+                              "琴声慢诉山河",
+                              "一弦一字都是你",
+                              "绕过青瓦 爬上老城墙里",
+                              "刻成谁心底的印记",
+                              "琴声慢诉山河",
+                              "回荡在岁月长席",
+                              "闭上眼睛 天地都安静",
+                              "只听见你住在旋律里"
+                    ]
+          },
+          {
+                    "num": "23",
+                    "title": "汝南",
+                    "file": "演绎作品/a23. 汝南.m4a",
+                    "lyrics": [
+                              "你为我煮清酒 烛花影挽住诗中知否",
+                              "我在汝南心悠 这天中的愁",
+                              "只因你  青衫不改旧",
+                              "二月半池华瘦 却惹得南海红颜长留",
+                              "一季烟雨凉秋 换轻纱拂袖",
+                              "而我徒留   残城碎梦",
+                              "我寻你寻不到归期",
+                              "我梦里梦你的眼睛",
+                              "如若一念倾心 待何时难临",
+                              "离心语长叹月似你",
+                              "我寻你寻的到何夕",
+                              "我梦里却孤影孑立",
+                              "久醉两城纸意 各自生欢于",
+                              "青丝寸寸绕指迷",
+                              "二月半池华瘦 却惹得南海红颜长留",
+                              "一季烟雨凉秋 换轻纱拂袖",
+                              "而我徒留   残城碎梦",
+                              "我寻你寻不到归期",
+                              "我梦里梦你的眼睛",
+                              "如若一念倾心 待何时难临",
+                              "离心语长叹月似你",
+                              "我寻你寻的到何夕",
+                              "我梦里却孤影孑立",
+                              "久醉两城纸意 各自生欢于",
+                              "青丝寸寸绕指迷",
+                              "我寻你寻不到归期",
+                              "我梦里梦你的眼睛",
+                              "如若一念倾心 待何时难临",
+                              "离心语长叹月似你",
+                              "我寻你寻的到何夕",
+                              "我梦里却孤影孑立",
+                              "久醉两城纸意 各自生欢于",
+                              "青丝寸寸绕指迷",
+                              "青丝寸寸绕指迷"
+                    ]
+          },
+          {
+                    "num": "24",
+                    "title": "枕着光的她",
+                    "file": "演绎作品/a24. 枕着光的她.m4a",
+                    "lyrics": [
+                              "透过窗看一幕童话",
+                              "枕着光芒的云下",
+                              "晚风轻轻地吹过她的银发",
+                              "他笑着等她一起慢慢走回家",
+                              "幸福有时候不说话",
+                              "总在平凡里发着芽",
+                              "就算日子偶尔有伤疤",
+                              "也能从里面长出新枝桠对吗",
+                              "枕着光的她往前走",
+                              "路上难免风吹雨打",
+                              "叫上一声老伴啊便有人应答",
+                              "她就晓得到了家",
+                              "等到岁月把皱纹缝成一朵花",
+                              "他们挽着手把生活过成一幅画",
+                              "可能她一千帧的芳华",
+                              "都绣在了心里吧",
+                              "陪伴是回答",
+                              "他婚礼上对她说别哭",
+                              "他病中对她说别哭",
+                              "爱是两个小人儿遇上",
+                              "都在努力给对方照个亮",
+                              "等到岁月把皱纹缝成一朵花",
+                              "他们挽着手把生活过成一幅画",
+                              "可能她一千帧的芳华",
+                              "都绣在了心里吧",
+                              "枕着光的路上有个他不怕"
+                    ]
+          }
+]
+      }
+    };
+
+    let currentAlbumKey = 'original';
+    let currentTrackIndex = 0;
+    let activeLyricIndex = 0;
+
+    const audio = document.getElementById('audio-player');
+    const tracklistEl = document.getElementById('tracklist');
+    const lyricsViewport = document.getElementById('lyrics-viewport');
+    const songStageTitle = document.getElementById('song-stage-title');
+    const nowPlayingTitle = document.getElementById('now-playing-title');
+    const nowPlayingArtist = document.getElementById('now-playing-artist');
+    const playBtn = document.getElementById('play-btn');
+    const playIcon = document.getElementById('play-icon');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const progressFill = document.getElementById('progress-fill');
+    const currentTimeEl = document.getElementById('current-time');
+    const totalTimeEl = document.getElementById('total-time');
+
+    const playPath = 'M8 5v14l11-7z';
+    const pausePath = 'M6 19h4V5H6v14zm8-14v14h4V5h-4z';
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function renderTracklist() {
+      const album = albumsData[currentAlbumKey];
+      tracklistEl.innerHTML = '';
+
+      if (!album.tracks.length) {
+        tracklistEl.innerHTML = `
+          <div class="track-item">
+            <span class="track-number">--</span>
+            <span class="track-name">演绎曲目即将添加</span>
+            <span class="track-status">待接入</span>
+          </div>
+        `;
+        return;
+      }
+
+      album.tracks.forEach((track, idx) => {
+        const item = document.createElement('div');
+        item.className = `track-item${idx === currentTrackIndex ? ' active' : ''}`;
+        item.innerHTML = `
+          <span class="track-number">${track.num}</span>
+          <span class="track-name">${track.title}</span>
+          <span class="track-status">${idx === currentTrackIndex && !audio.paused ? '播放中' : '播放'}</span>
+        `;
+        item.addEventListener('click', () => {
+          selectTrack(idx, true);
+          // 手机视图下点击曲目自动切换到歌词舞台
+          if (document.body.getAttribute('data-layout') !== 'wide') {
+            setMobileView('lyrics');
+          }
+        });
+        tracklistEl.appendChild(item);
+      });
+    }
+
+    function renderLyrics(track) {
+      lyricsViewport.innerHTML = '';
+      if (!track) {
+        lyricsViewport.innerHTML = '<p class="lyric-line">暂无曲目歌词</p>';
+        return;
+      }
+
+      track.lyrics.forEach((line) => {
+        const p = document.createElement('p');
+        p.className = 'lyric-line';
+        p.textContent = line;
+        lyricsViewport.appendChild(p);
+      });
+      lyricsViewport.scrollTop = 0;
+    }
+
+    function setActiveLyric(index) {
+      const lines = lyricsViewport.querySelectorAll('.lyric-line');
+      if (!lines.length) return;
+      const clamped = Math.max(0, Math.min(index, lines.length - 1));
+      if (clamped === activeLyricIndex && lines[clamped].classList.contains('active')) return;
+      activeLyricIndex = clamped;
+
+      lines.forEach((el, idx) => {
+        el.classList.toggle('active', idx === clamped);
+      });
+
+      const activeEl = lines[clamped];
+      if (activeEl) {
+        const targetScroll = activeEl.offsetTop - lyricsViewport.clientHeight * 0.38;
+        lyricsViewport.scrollTo({ top: Math.max(0, targetScroll), behavior: 'smooth' });
+      }
+    }
+
+    const stageAlbumIndicator = document.getElementById('stage-album-indicator');
+
+    function playCurrentAudio() {
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          const album = albumsData[currentAlbumKey];
+          const track = album.tracks[currentTrackIndex];
+          if (track && stageAlbumIndicator) {
+            stageAlbumIndicator.textContent = `正在播放：${track.num}. ${track.title}`;
+          }
+        }).catch((err) => {
+          console.error('Playback error:', err);
+          if (stageAlbumIndicator) {
+            stageAlbumIndicator.textContent = `播放提示：请刷新页面后再试 (${err.name || 'Error'})`;
+          }
+        });
+      }
+    }
+
+    function selectTrack(index, autoPlay = false) {
+      const album = albumsData[currentAlbumKey];
+      if (!album.tracks.length) return;
+      currentTrackIndex = (index + album.tracks.length) % album.tracks.length;
+      const track = album.tracks[currentTrackIndex];
+
+      audio.src = track.file.split('/').map(encodeURIComponent).join('/');
+      audio.load();
+      songStageTitle.textContent = `${track.num}. ${track.title}`;
+      nowPlayingTitle.textContent = track.title;
+      nowPlayingArtist.textContent = `刘朝华 · ${album.title}`;
+      progressFill.style.width = '0%';
+      currentTimeEl.textContent = '0:00';
+      totalTimeEl.textContent = '0:00';
+
+      renderLyrics(track);
+      renderTracklist();
+      updateMediaSession(track, album);
+
+      if (autoPlay) {
+        playCurrentAudio();
+      }
+    }
+
+    // 音频事件绑定
+    audio.addEventListener('loadedmetadata', () => {
+      totalTimeEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (!audio.duration) return;
+      const ratio = audio.currentTime / audio.duration;
+      progressFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+    });
+
+    audio.addEventListener('play', () => {
+      playIcon.innerHTML = `<path d="${pausePath}"/>`;
+      renderTracklist();
+    });
+
+    audio.addEventListener('pause', () => {
+      playIcon.innerHTML = `<path d="${playPath}"/>`;
+      renderTracklist();
+    });
+
+    audio.addEventListener('ended', () => {
+      selectTrack(currentTrackIndex + 1, true);
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (!audio.getAttribute('src')) {
+        selectTrack(currentTrackIndex, true);
+        return;
+      }
+      if (audio.paused) {
+        playCurrentAudio();
+      } else {
+        audio.pause();
+        const album = albumsData[currentAlbumKey];
+        const track = album.tracks[currentTrackIndex];
+        if (track && stageAlbumIndicator) {
+          stageAlbumIndicator.textContent = `已暂停：${track.num}. ${track.title}`;
+        }
+      }
+    });
+
+    prevBtn.addEventListener('click', () => selectTrack(currentTrackIndex - 1, true));
+    nextBtn.addEventListener('click', () => selectTrack(currentTrackIndex + 1, true));
+
+    progressBar.addEventListener('click', (e) => {
+      if (!audio.duration) return;
+      const rect = progressBar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audio.currentTime = ratio * audio.duration;
+    });
+
+    // 2. 黑白背景切换
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById('theme-toggle');
+    const themeLabel = document.getElementById('theme-label');
+    const themeIcon = document.getElementById('theme-icon');
+    const metaThemeColor = document.getElementById('meta-theme-color');
+
+    const sunPath = 'M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z';
+    const moonPath = 'M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z';
+
+    toggleBtn.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+      root.setAttribute('data-theme', nextTheme);
+      themeLabel.textContent = nextTheme === 'light' ? '黑色背景' : '白色背景';
+      themeIcon.innerHTML = `<path d="${nextTheme === 'light' ? moonPath : sunPath}"/>`;
+      metaThemeColor.setAttribute('content', nextTheme === 'light' ? '#f7f8fc' : '#090a10');
+    });
+
+    // 3. 手机尺寸 / 宽屏尺寸切换
+    const layoutToggle = document.getElementById('layout-toggle');
+    const layoutLabel = document.getElementById('layout-label');
+    layoutToggle.addEventListener('click', () => {
+      const isWide = document.body.getAttribute('data-layout') === 'wide';
+      document.body.setAttribute('data-layout', isWide ? 'phone' : 'wide');
+      layoutLabel.textContent = isWide ? '宽屏视图' : '手机视图';
+      setTimeout(resizeCanvas, 50);
+      setTimeout(resizeCanvas, 360);
+    });
+
+    // 4. 手机视图切换（歌词 / 曲目列表）
+    function setMobileView(view) {
+      document.body.setAttribute('data-mobile-view', view);
+    }
+
+    const closeTracklistBtn = document.getElementById('close-tracklist-btn');
+    const openTracklistBtn = document.getElementById('open-tracklist-btn');
+    if (closeTracklistBtn) {
+      closeTracklistBtn.addEventListener('click', () => setMobileView('lyrics'));
+    }
+    if (openTracklistBtn) {
+      openTracklistBtn.addEventListener('click', () => setMobileView('tracks'));
+    }
+
+    // 5. 顶部专辑切换（点击 原创作品 / 演绎作品 直接展开对应歌单）
+    const allAlbumButtons = document.querySelectorAll('[data-album]');
+    const albumBadge = document.getElementById('album-badge');
+    const albumTitle = document.getElementById('album-title');
+    const albumSubtitle = document.getElementById('album-subtitle');
+
+    allAlbumButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.album;
+        const isAlbumChanged = currentAlbumKey !== key;
+        currentAlbumKey = key;
+
+        allAlbumButtons.forEach((b) => {
+          b.classList.toggle('active', b.dataset.album === key);
+        });
+
+        const selected = albumsData[key];
+        if (selected) {
+          albumBadge.textContent = selected.badge;
+          albumTitle.textContent = selected.title;
+          albumSubtitle.textContent = selected.subtitle;
+          renderTracklist();
+          if (isAlbumChanged) {
+            currentTrackIndex = 0;
+            if (selected.tracks.length) {
+              selectTrack(0, false);
+            } else {
+              songStageTitle.textContent = '演绎作品';
+              renderLyrics(null);
+            }
+          }
+        }
+
+        // 点击顶部专辑按钮时展开曲目列表供选歌
+        setMobileView('tracks');
+      });
+    });
+
+    function updateMediaSession(track, album) {
+      if ('mediaSession' in navigator && track && album) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: '刘朝华',
+          album: album.title,
+          artwork: [{ src: './icon.svg', sizes: '512x512', type: 'image/svg+xml' }]
+        });
+        navigator.mediaSession.setActionHandler('play', () => playCurrentAudio());
+        navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+        navigator.mediaSession.setActionHandler('previoustrack', () => selectTrack(currentTrackIndex - 1, true));
+        navigator.mediaSession.setActionHandler('nexttrack', () => selectTrack(currentTrackIndex + 1, true));
+      }
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // 初始化第一首歌
+    selectTrack(0, false);
+
+    // 6. Apple 极简浅调流光声浪
+    const canvas = document.getElementById('wave-canvas');
+    const stageEl = document.getElementById('bg-stage');
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let time = 0;
+
+    function resizeCanvas() {
+      const rect = stageEl.getBoundingClientRect();
+      width = rect.width || 420;
+      height = rect.height || 840;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const waves = [
+      {
+        amp: 34,
+        freq: 0.0048,
+        speed: 0.014,
+        yRatio: 0.48,
+        lightFill: ['rgba(142, 142, 152, 0.075)', 'rgba(142, 142, 152, 0.0)'],
+        darkFill: ['rgba(255, 255, 255, 0.055)', 'rgba(255, 255, 255, 0.0)'],
+        strokeLight: 'rgba(120, 120, 132, 0.16)',
+        strokeDark: 'rgba(255, 255, 255, 0.12)'
+      },
+      {
+        amp: 46,
+        freq: 0.0038,
+        speed: -0.010,
+        yRatio: 0.58,
+        lightFill: ['rgba(165, 170, 185, 0.085)', 'rgba(165, 170, 185, 0.0)'],
+        darkFill: ['rgba(190, 198, 220, 0.06)', 'rgba(190, 198, 220, 0.0)'],
+        strokeLight: 'rgba(130, 136, 152, 0.15)',
+        strokeDark: 'rgba(210, 218, 235, 0.11)'
+      },
+      {
+        amp: 28,
+        freq: 0.0058,
+        speed: 0.017,
+        yRatio: 0.68,
+        lightFill: ['rgba(180, 175, 185, 0.07)', 'rgba(180, 175, 185, 0.0)'],
+        darkFill: ['rgba(160, 165, 185, 0.05)', 'rgba(160, 165, 185, 0.0)'],
+        strokeLight: 'rgba(140, 136, 148, 0.13)',
+        strokeDark: 'rgba(255, 255, 255, 0.09)'
+      },
+      {
+        amp: 22,
+        freq: 0.0068,
+        speed: -0.013,
+        yRatio: 0.78,
+        lightFill: ['rgba(150, 155, 168, 0.06)', 'rgba(150, 155, 168, 0.0)'],
+        darkFill: ['rgba(255, 255, 255, 0.04)', 'rgba(255, 255, 255, 0.0)'],
+        strokeLight: 'rgba(120, 124, 136, 0.12)',
+        strokeDark: 'rgba(255, 255, 255, 0.08)'
+      }
+    ];
+
+    function animate() {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      ctx.clearRect(0, 0, width, height);
+
+      waves.forEach((w, i) => {
+        const baseY = height * w.yRatio;
+        const fills = isDark ? w.darkFill : w.lightFill;
+        const grad = ctx.createLinearGradient(0, baseY - w.amp * 1.4, 0, height);
+        grad.addColorStop(0, fills[0]);
+        grad.addColorStop(1, fills[1]);
+
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+
+        for (let x = 0; x <= width; x += 6) {
+          const y =
+            baseY +
+            Math.sin(x * w.freq + time * w.speed + i * 1.4) * w.amp +
+            Math.cos(x * (w.freq * 0.6) - time * (w.speed * 0.7) + i) * (w.amp * 0.45);
+          ctx.lineTo(x, y);
+        }
+
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 6) {
+          const y =
+            baseY +
+            Math.sin(x * w.freq + time * w.speed + i * 1.4) * w.amp +
+            Math.cos(x * (w.freq * 0.6) - time * (w.speed * 0.7) + i) * (w.amp * 0.45);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = isDark ? w.strokeDark : w.strokeLight;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      time += 1;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
